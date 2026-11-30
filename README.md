@@ -44,6 +44,9 @@ Na tela inicial escolha STOP!. A TV sorteia a letra e cada um escreve no celular
 ### Torre (Modo TV)
 Na tela inicial escolha TORRE. Tela dividida: cada um constrói o seu prédio (até 4, vagas viram bots). O guindaste balança o andar e você aperta SOLTAR no celular na hora certa. O que sobra pra fora é cortado e cai; acertou em cheio é PERFEITO (3 seguidos alargam o prédio). Errou de vez perde uma vida (3). Ganha o prédio mais alto em 2 minutos.
 
+### Taco (Modo TV)
+Na tela inicial escolha TACO (bets de rua). Duplas (1º e 3º contra 2º e 4º, vagas viram bots). Quem arremessa segura AÇÃO pra dar força e solta, mirando com o joystick: derrubou a casinha, troca. Quem rebate aperta AÇÃO na hora certa (o joystick mira a tacada) e depois CORRER: a dupla cruza os tacos e cada cruzada vale 1. No campo, pegue a bola e derrube a casinha de quem estiver fora da base: QUEIMOU, troca. Ganha quem fizer 10 (ou quem tiver mais em 5 minutos).
+
 
 ### Créditos de arte
 Sprites pixel art do Pega Caranguejo: [Kenney](https://kenney.nl) — Tiny Town e Tiny Dungeon (CC0).
