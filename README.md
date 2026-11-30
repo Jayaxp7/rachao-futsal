@@ -41,6 +41,9 @@ Na tela inicial escolha DOMINÓ. Quatro jogadores em duplas (1º e 3º contra 2�
 ### Stop! (Modo TV)
 Na tela inicial escolha STOP!. A TV sorteia a letra e cada um escreve no celular: Nome, Animal, Lugar, Fruta, Objeto e Profissão. Quem completar tudo aperta STOP! e os outros têm 5 segundos. Na conferência, cada um marca no celular o que não vale (precisa da maioria pra anular). Resposta única vale 10, repetida 5, vazia ou com outra letra 0. São 5 rodadas, até 8 jogadores, sem bots.
 
+### Torre (Modo TV)
+Na tela inicial escolha TORRE. Tela dividida: cada um constrói o seu prédio (até 4, vagas viram bots). O guindaste balança o andar e você aperta SOLTAR no celular na hora certa. O que sobra pra fora é cortado e cai; acertou em cheio é PERFEITO (3 seguidos alargam o prédio). Errou de vez perde uma vida (3). Ganha o prédio mais alto em 2 minutos.
+
 
 ### Créditos de arte
 Sprites pixel art do Pega Caranguejo: [Kenney](https://kenney.nl) — Tiny Town e Tiny Dungeon (CC0).
