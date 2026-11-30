@@ -98,6 +98,8 @@ table.tb{width:100%;border-collapse:collapse;font-size:13px;font-weight:700;back
 #campLast{display:flex;flex-direction:column;gap:3px;font-size:12px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;color:#0f3a20;font-weight:800;padding:10px 16px;border-radius:12px;z-index:30;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;text-align:center;font-size:14px}
 #toast.show{opacity:1}
+#crabList{list-style:none;display:flex;flex-direction:column;gap:6px;background:rgba(0,0,0,.25);border-radius:14px;padding:10px}
+#crabList li{font-weight:800;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.08)}#crabList li.bot{opacity:.6}
 #qr{display:block;margin:8px auto 2px;width:190px;height:190px;background:#fff;border-radius:12px;padding:8px;image-rendering:pixelated}
 #padinfo{position:fixed;left:0;right:0;top:64px;text-align:center;pointer-events:none;z-index:3;color:#fff;font-weight:900}
 #padinfo img{width:84px;height:84px;object-fit:contain;display:block;margin:0 auto 6px}
@@ -148,11 +150,13 @@ table.tb{width:100%;border-collapse:collapse;font-size:13px;font-weight:700;back
     <div class="code">SALA<b id="rcode">----</b></div>
     <img id="qr" class="hidden" alt="QR Code da sala">
     <p class="help" id="roomTip">Seus amigos abrem este mesmo link, tocam em ENTRAR e digitam o código.</p>
+    <div class="seg hidden" id="gameSel"><button data-m="0" class="on">⚽ FUTSAL</button><button data-m="1">🦀 CARANGUEJO</button></div>
     <div class="seg" id="roomMode"><button data-m="2" class="on">2v2</button><button data-m="4">4v4</button></div>
     <div class="teams">
       <div class="team a"><h3 id="h0"></h3><div class="pick" id="rk0"></div><ul id="ta"></ul><button id="ja">Jogar aqui</button></div>
       <div class="team b"><h3 id="h1"></h3><div class="pick" id="rk1"></div><ul id="tb"></ul><button id="jb">Jogar aqui</button></div>
     </div>
+    <ul id="crabList" class="hidden"></ul>
     <div class="seg" id="roomDiff"><button data-m="0">FÁCIL</button><button data-m="1" class="on">MÉDIO</button><button data-m="2">DIFÍCIL</button></div>
     <p class="help" id="roomHint">Vagas vazias viram bots.</p>
     <button id="bStart" class="big">COMEÇAR</button>
@@ -629,7 +633,7 @@ function toMenu(){mode='menu';S=null;cview=null;campMatch=false;gameUI(false);sh
 $('bEndMenu').onclick=()=>{if(mode==='off'){if(campMatch)campFinishMatch();else toMenu();}else leaveNet();};
 $('bAgain').onclick=()=>{
   if(mode==='off'){if(campMatch)campFinishMatch();else startOffline();}
-  else if(mode==='host'){S=null;hostLobby=true;publishNow();show('room');gameUI(false);}
+  else if(mode==='host'){S=null;crab=null;hostLobby=true;publishNow();show('room');gameUI(false);lobbySig='';$('crabList').dataset.sig='';}
 };
 
 // ---------- online ----------
@@ -755,7 +759,7 @@ async function hostRoom(tv){
   $('roomDiff').querySelectorAll('button').forEach(b=>b.disabled=false);
   try{await net.presence({n:tvMode?'TV':nick(),t:tvMode?-1:0,h:1,g:pack()});}catch(e){}
   try{localStorage.setItem('rf_nick',nick());}catch(e){}
-  $('rcode').textContent=code;tvRoomUI();if(room.lan)$('roomTip').textContent='Todos no mesmo Wi‑Fi ou hotspot. Seus amigos abrem o app, tocam em ENTRAR e digitam o código'+(net.ips&&net.ips.length?' (ou o IP '+net.ips[0]+').':'.');paintHeads();$('bStart').classList.remove('hidden');$('roomHint').textContent='Vagas vazias viram bots.';
+  $('rcode').textContent=code;tvRoomUI();gameSelUI();if(room.lan)$('roomTip').textContent='Todos no mesmo Wi‑Fi ou hotspot. Seus amigos abrem o app, tocam em ENTRAR e digitam o código'+(net.ips&&net.ips.length?' (ou o IP '+net.ips[0]+').':'.');paintHeads();$('bStart').classList.remove('hidden');$('roomHint').textContent='Vagas vazias viram bots.';
   lobbySig='';show('room');
 }
 async function joinRoom(){
@@ -775,7 +779,7 @@ async function joinRoom(){
 }
 $('bHost').onclick=()=>hostRoom(false);$('bTv').onclick=()=>hostRoom(true);$('bJoin').onclick=joinRoom;
 $('codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')joinRoom();});
-function leaveNet(){try{net&&net.leave();}catch(e){}net=null;tvMode=false;tvRoomUI();toMenu();if(padMode)show('padj');}
+function leaveNet(){try{net&&net.leave();}catch(e){}net=null;tvMode=false;crab=null;curGame=0;$('gameSel').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===0));gameSelUI();tvRoomUI();toMenu();if(padMode)show('padj');}
 function tvRoomUI(){
   const tv=tvMode&&mode==='host';$('qr').classList.toggle('hidden',!tv);$('ja').classList.toggle('hidden',tv);$('jb').classList.toggle('hidden',tv);
   if(!tv)return;
@@ -802,7 +806,7 @@ function syncSlots(){
     for(const i of HUMAN_ORDER[n]){const s=t*n+i;if(!slots[s]){slots[s]=p.peer;if(S&&S.ps[s]){S.ps[s].lk=null;S.ps[s].lpq=null;S.ps[s].lpd=null;S.ps[s].lph=null;}break;}}});
 }
 $('bStart').onclick=()=>{
-  if(mode!=='host')return;syncSlots();
+  if(mode!=='host')return;if(curGame===1){startCrab();return;}syncSlots();
   S=newSim(hostN,hostDiff,true);hostLobby=false;fx=[];goalBanner=null;emoSeen={};myPeer=getMyPeer();mySlot=slots.indexOf(myPeer);
   myTeam=mySlot>=0?(mySlot<hostN?0:1):myTeam;flip=myTeam===1?-1:1;ctl.k=ctl.p=ctl.d=ctl.h=0;ctl.dashAt=ctl.holdAt=-1e9;hudCache='';
   publishNow();show(null);gameUI(true);
@@ -986,7 +990,12 @@ function loop(now){
     if(S.ph===3&&$('end').classList.contains('hidden'))showEnd(S.sc,true,S.st,fn);
   }else if(mode==='host'&&net){
     syncSlots();myPeer=getMyPeer();publishCx(dt);
-    if(!hostLobby&&S){
+    if(curGame===1&&crab&&!hostLobby){
+      const ins={};net.peers().forEach(p=>{if(p.presence&&p.presence.c)ins[p.peer]=p.presence.c;});
+      acc+=dt;while(acc>=FIX){Crab.step(crab,FIX,ins);acc-=FIX;}
+      if(crab.ph==='end'&&$('end').classList.contains('hidden'))showCrabEnd();
+    }else if(curGame===1){lobbyAcc+=dt;if(lobbyAcc>.2){lobbyAcc=0;renderCrabLobby();}}
+    else if(!hostLobby&&S){
       mySlot=slots.indexOf(myPeer);
       acc+=dt;
       const peers=net.peers(),byPeer={};peers.forEach(p=>byPeer[p.peer]=p);
@@ -1012,6 +1021,7 @@ function loop(now){
   const want=!!view&&view.ph!==3;if(want!==ambOn){ambOn=want;setAmb(want);}
   if(padMode&&!view)$('padinfo').classList.add('hidden');
   render(view,dt);
+  if(mode==='host'&&curGame===1&&crab&&!hostLobby)Crab.render(crab,dt,crabNames());
   requestAnimationFrame(loop);
 }
 // controle genérico (controle.html): j=[jx,jy]*100, b=[[apertos,solturas,ms,ânguloAperto*100,ânguloSoltura*100],...]
@@ -1020,12 +1030,29 @@ function genIn(c){const j=Array.isArray(c.j)?c.j:[0,0],b=Array.isArray(c.b)?c.b:
   if(ka!=null&&isFinite(ra)&&ra!==9999){const r=ra/100;kc=clamp((Math.cos(ka)*Math.sin(r)-Math.sin(ka)*Math.cos(r))*1.3,-1,1);if(Math.abs(kc)<.25)kc=0;}
   return{jx:clamp((+j[0]||0)/100,-1,1),jy:clamp((+j[1]||0)/100,-1,1),k:k[1]|0,kp:clamp((+k[2]||0)/750,0,1),p:g(1)[0]|0,d:g(2)[0]|0,h:g(3)[0]|0,ka,kc};}
 const FUT_BTNS=[{l:'CHUTE',c:'#FFD43B',t:'charge',ms:750},{l:'PASSE',c:'#7FE3FF'},{l:'SPRINT',c:'#B98CFF',cd:DASH_CD},{l:'SEGURAR',c:'#7CFF6B'}];
-let cxSig='',cxAcc=0;
+let cxSig='',cxAcc=0,curGame=0,crab=null;
+const CRAB_BOTS=['Bot Zé','Bot Tonho','Bot Dica','Bot Preta'];
+function crabPlayers(){return net.peers().filter(p=>!(p.presence&&p.presence.h===1)).map(p=>({id:p.peer,name:String(p.presence.n||'Jogador').slice(0,12)}));}
+function gameSelUI(){const tv=tvMode&&mode==='host',cr=tv&&curGame===1;$('gameSel').classList.toggle('hidden',!tv);
+  $('roomMode').classList.toggle('hidden',cr);document.querySelector('#room .teams').classList.toggle('hidden',cr);$('roomDiff').classList.toggle('hidden',cr);$('crabList').classList.toggle('hidden',!cr);
+  $('roomHint').textContent=cr?'Cada um cata caranguejo pra si. Vagas viram bots até 4 catadores.':'Vagas vazias viram bots.';cxSig='';lobbySig='';}
+segPick($('gameSel'),m=>{if(mode!=='host')return;curGame=m;gameSelUI();});
+function renderCrabLobby(){const ps=crabPlayers(),sig=ps.map(p=>p.id+p.name).join(',');const ul=$('crabList');if(ul.dataset.sig===sig)return;ul.dataset.sig=sig;ul.textContent='';
+  ps.forEach(p=>{const li=document.createElement('li');li.textContent='🦀 '+p.name;ul.appendChild(li);});
+  for(let i=ps.length;i<4;i++){const li=document.createElement('li');li.className='bot';li.textContent='🤖 '+CRAB_BOTS[i];ul.appendChild(li);}}
+function startCrab(){const ps=crabPlayers();for(let i=ps.length;i<4;i++)ps.push({id:'bot'+i,name:CRAB_BOTS[i],bot:true});
+  crab=Crab.create(ps);S=null;hostLobby=false;fx=[];acc=0;show(null);gameUI(true);$('hud').classList.add('hidden');$('spec').classList.add('hidden');cxSig='';}
+function crabNames(){const o={};net.peers().forEach(p=>{if(p.presence&&p.presence.n)o[p.peer]=String(p.presence.n).slice(0,12);});return o;}
+function showCrabEnd(){const R=Crab.rank(crab),nm=crabNames(),el=$('endStats');el.textContent='';el.classList.remove('hidden');
+  R.forEach((p,i)=>{const d=document.createElement('div');d.className='full';d.textContent=['🥇','🥈','🥉'][i]||(i+1)+'º';d.textContent+='  '+(nm[p.id]||p.name)+' — '+p.score+' pts';d.style.color=p.col;el.appendChild(d);});
+  const w=R[0];$('endT').textContent=w&&w.score>0?'🦀 '+((nm[w.id]||w.name).toUpperCase())+' VENCEU':'NINGUÉM PEGOU NADA';$('endS').textContent=(w?w.score:0)+' pts';
+  $('bAgain').classList.remove('hidden');$('endWait').classList.add('hidden');$('bAgain').textContent='VOLTAR PRA SALA';$('bEndMenu').classList.remove('hidden');show('end');}
 function publishCx(dt){cxAcc+=dt;if(cxAcc<.25)return;cxAcc=0;
   const n=hostN,pl={};slots.forEach((pr,i)=>{if(!pr||pr===myPeer)return;const t=i<n?0:1,c=club(t);pl[pr]={l:'#'+(NUMS[n]||NUMS[2])[i%n],c:c.c,img:c.img.src};});
   const ph=hostLobby||!S?'lobby':(S.ph===3?'end':'play');
   let sc='';if(S&&!hostLobby){const tt=Math.max(0,Math.ceil(S.tm));sc=S.sc[0]+' x '+S.sc[1]+(ph==='play'?' · '+Math.floor(tt/60)+':'+String(tt%60).padStart(2,'0'):'');}
-  const cx={v:1,gm:'futsal',title:'⚽ Rachão Futsal',ph,btns:FUT_BTNS,teams:[0,1].map(t=>({n:club(t).n,c:club(t).c,img:club(t).img.src})),pl,sc};
+  let cx={v:1,gm:'futsal',title:'⚽ Rachão Futsal',ph,btns:FUT_BTNS,teams:[0,1].map(t=>({n:club(t).n,c:club(t).c,img:club(t).img.src})),pl,sc};
+  if(curGame===1)cx=Object.assign({v:1,gm:'crab',title:'🦀 Pega Caranguejo',btns:Crab.BTNS,teams:null,ph:'lobby',pl:{},sc:'',hint:'Aguardando a TV começar… Pegue caranguejos e leve pro BARCO antes da maré subir!'},crab?Crab.cx(crab):{});
   const sig=JSON.stringify(cx);if(sig===cxSig)return;cxSig=sig;net.presence({cx}).catch(()=>{});}
 function simView(s,nameOf){return{n:s.n,ph:s.ph,gT:s.gTeam,hd:s.holder,hT:s.holdT,b:s.ball,ps:s.ps,me:mySlot,names:s.ps.map((p,i)=>nameOf(i))};}
 function showEnd(sc,canAgain,st,names){
@@ -1087,5 +1114,6 @@ function clientUpdate(dt){
 window.addEventListener('resize',resize);
 resize();requestAnimationFrame(loop);
 </script>
+<script src="jogos/caranguejo.js"></script>
 </body>
 </html>

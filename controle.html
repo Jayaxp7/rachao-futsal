@@ -206,11 +206,13 @@ function tick(){
   const pk=packIn(),sig=JSON.stringify(pk);
   if((sig!==lastSig&&now-lastT>33)||now-lastT>500){lastSig=sig;lastT=now;net.presence({c:pk});}
 }
+let lastGm='';
 function onCx(){
+  if(cx.gm!==lastGm){lastGm=cx.gm;teamAuto=false;if(Array.isArray(cx.teams)){myTeam=-1;}}
   $('gTitle').textContent=cx.title||'Rachão';
   buildBtns(cx.btns);
   if(Array.isArray(cx.teams)&&myTeam<0&&!teamAuto){teamAuto=true;const cnt=[0,0];net.peers().forEach(p=>{const t=p.presence.t;if((t===0||t===1)&&p.peer!==net.me&&p.presence.h!==1)cnt[t]++;});setTeam(cnt[0]<=cnt[1]?0:1);}
-  if(!Array.isArray(cx.teams)&&myTeam!==0){myTeam=0;net.presence({t:0});}
+  if(!Array.isArray(cx.teams)&&myTeam!==0){myTeam=0;net.presence({t:0});paintTeams();}
   const me=cx.pl&&cx.pl[net.me];
   $('meL').textContent=me?me.l:'👀';$('meL').style.color=me&&me.c?(me.c==='#151515'?'#fff':me.c):'#fff';
   $('meImg').classList.toggle('hidden',!(me&&me.img));if(me&&me.img)$('meImg').src=me.img;

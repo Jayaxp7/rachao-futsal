@@ -11,6 +11,10 @@ Jogo de futsal visto de cima, para celular, em 2v2 ou 4v4.
 
 Controles: joystick no lado esquerdo da tela. No PC: WASD/setas, Espaço chuta, J passa, Shift sprint, K segura.
 
+## 🦀 Pega Caranguejo (Modo TV)
+
+Na sala do Modo TV, escolha **🦀 CARANGUEJO**. Cada um cata caranguejos no mangue e leva pro **barco** antes da maré subir (90 s). Comum vale 1, grandão 3 (puxa 3 vezes), dourado 5; o siri azul belisca. Balaio cabe 5. **EMPURRAR** derruba o balaio dos outros; quem entrar na água perde o que carrega.
+
 ## 📺 Modo TV (celular vira controle)
 
 1. No notebook (ou TV), abra o link do jogo e toque em **MODO TV**.
