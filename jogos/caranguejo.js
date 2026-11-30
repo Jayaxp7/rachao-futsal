@@ -234,5 +234,5 @@ function render(g,dt,names){
 function cx(g){const pl={},left=Math.max(0,Math.ceil(TIME-g.t));
   g.ps.forEach(p=>{if(!p.bot)pl[p.id]={l:'🧺'+p.bag.length+'/'+BAG+' · '+p.score+' pts',c:p.col};});
   return{ph:g.ph==='end'?'end':'play',pl,sc:g.ph==='end'?'Fim! '+(rank(g)[0]?rank(g)[0].name+' venceu':''):(Math.floor(left/60)+':'+String(left%60).padStart(2,'0'))};}
-window.Crab={create,step,render,rank,cx,BTNS:[{l:'PEGAR',c:'#FF8A3D'},{l:'EMPURRAR',c:'#7FE3FF',cd:1},{l:'CORRER',c:'#B98CFF',cd:2}],TIME};
+window.Crab={ATL,SP,spr,create,step,render,rank,cx,BTNS:[{l:'PEGAR',c:'#FF8A3D'},{l:'EMPURRAR',c:'#7FE3FF',cd:1},{l:'CORRER',c:'#B98CFF',cd:2}],TIME};
 })();
