@@ -77,7 +77,7 @@ function tryPick(g,p){
 function buzzP(p){}
 function tryPush(g,p){
   if(p.stun>0||p.pushCd>0)return;p.pushCd=1;let hit=false;
-  g.ps.forEach(q=>{if(q===p)return;const dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)||1;if(d>PR*2+34)return;
+  g.ps.forEach(q=>{if(q===p||q.sw>0)return;const dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)||1;if(d>PR*2+34)return;
     if(d>PR*2+12&&(dx*p.fx+dy*p.fy)/d<.2)return;
     q.vx+=dx/d*560;q.vy+=dy/d*560;q.stun=Math.max(q.stun,.45);hit=true;
     if(q.bag.length){float(g,q.x,q.y-44,'DERRUBOU!','#FF8A3D');dropBag(g,q,'push');}});
@@ -107,6 +107,10 @@ function step(g,dt,inputs){
   // jogadores
   g.ps.forEach((p,i)=>{
     p.stun=Math.max(0,p.stun-dt);p.dashT=Math.max(0,p.dashT-dt);p.dashCd=Math.max(0,p.dashCd-dt);p.pushCd=Math.max(0,p.pushCd-dt);
+    if(p.sw>0){p.sw-=dt;p.swT=(p.swT||0)+dt;p.x=Math.min(p.x+75*dt,CW-70);p.y=p.swy+Math.sin(p.swT*5)*28;p.vx=p.vy=0;
+      if(p.sw<=0){p.x=BOAT.x+BOAT.w+40;p.y=clamp(BOAT.y+BOAT.h/2+(Math.random()-.5)*BOAT.h*.8,PR,CH-PR);p.fx=1;p.fy=0;p.stun=.5;p.lp=null;
+        float(g,p.x,p.y-44,'💦 PLOFT!','#7FE3FF');snd('pull');}
+      return;}
     let inp;
     if(p.bot)inp=botInput(g,p,dt);
     else{const c=inputs[p.id],j=c&&Array.isArray(c.j)?c.j:[0,0],b=c&&Array.isArray(c.b)?c.b:[],cnt=k=>Array.isArray(b[k])?(b[k][0]|0):0;
@@ -121,23 +125,24 @@ function step(g,dt,inputs){
     if(p.dashT>0){p.vx=p.fx*640;p.vy=p.fy*640;}
     else{const a=Math.min(1,dt*(p.stun>0?3:10));p.vx+=(mx*sp-p.vx)*a;p.vy+=(my*sp-p.vy)*a;}
     p.x=clamp(p.x+p.vx*dt,PR,CW-PR);p.y=clamp(p.y+p.vy*dt,PR,CH-PR);
-    if(p.x+PR*.5>g.tide){ // a maré leva: perde o balaio e volta pro barco
-      if(p.bag.length)dropBag(g,p,'water');else{float(g,p.x,p.y-40,'A MARÉ LEVOU!','#7FE3FF');snd('splash');}
-      p.x=BOAT.x+BOAT.w+40;p.y=clamp(BOAT.y+BOAT.h/2+(Math.random()-.5)*BOAT.h*.8,PR,CH-PR);p.vx=p.vy=0;p.dashT=0;p.stun=Math.max(p.stun,.6);p.fx=1;p.fy=0;
-      float(g,p.x,p.y-44,'💦','#7FE3FF');}
+    if(p.x+PR*.5>g.tide){ // a maré leva o personagem mar adentro, depois ele volta pro barco
+      p.bag=[];snd('splash');
+      float(g,p.x,p.y-50,['SOCORROOO!','ME AJUDAAA!','GLUB GLUB!','A MARÉ ME LEVOU!'][Math.floor(Math.random()*4)],'#7FE3FF');
+      p.sw=2.2;p.swT=0;p.swy=p.y;p.dashT=0;
+      if(typeof narrate==='function'&&!p.bot&&Math.random()<.5)narrate('Lá vai '+p.name+' com a maré!');}
     p.wet=false;
     if(inBoat(p)&&p.bag.length){const pts=bagPts(p);p.score+=pts;float(g,p.x,p.y-44,'+'+pts+' NO BARCO! 🛶','#7CFF6B');snd('boat');p.bag=[];}
   });
   // colisões jogador × jogador e raízes
-  for(let i=0;i<g.ps.length;i++)for(let k=i+1;k<g.ps.length;k++){const p=g.ps[i],q=g.ps[k],dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);
+  for(let i=0;i<g.ps.length;i++)for(let k=i+1;k<g.ps.length;k++){const p=g.ps[i],q=g.ps[k];if(p.sw>0||q.sw>0)continue;const dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);
     if(d<2*PR&&d>0){const o=(2*PR-d)/2,nx=dx/d,ny=dy/d;p.x-=nx*o;p.y-=ny*o;q.x+=nx*o;q.y+=ny*o;}}
   const solid=o=>ROOTS.forEach(r=>{const dx=o.x-r.x,dy=o.y-r.y,d=Math.hypot(dx,dy),mn=r.r+(o.r||12);if(d<mn&&d>0){o.x=r.x+dx/d*mn;o.y=r.y+dy/d*mn;}});
-  g.ps.forEach(p=>{p.r=PR;solid(p);});
+  g.ps.forEach(p=>{if(p.sw>0)return;p.r=PR;solid(p);});
   // caranguejos
   for(let i=g.crabs.length-1;i>=0;i--){const c=g.crabs[i],T=TYPES[c.type];c.leg+=dt*12;c.em=Math.min(1,c.em+dt*2);
     c.flee=Math.max(0,c.flee-dt);c.tc-=dt;if(c.tc<=0){c.tc=.8+Math.random()*2.2;c.dir=Math.random()<.5?-1:1;c.ang=(Math.random()-.5)*.8;}
     let sp=T.sp*(c.flee>0?1.8:1),ax=c.dir*Math.cos(c.ang),ay=Math.sin(c.ang);
-    let near=null,nd=1e9;g.ps.forEach(p=>{const d=dist(p,c);if(d<nd){nd=d;near=p;}});
+    let near=null,nd=1e9;g.ps.forEach(p=>{if(p.sw>0)return;const d=dist(p,c);if(d<nd){nd=d;near=p;}});
     const pulled=g.ps.some(p=>p.pull&&p.pull.c===c&&g.t-p.pull.t<1.3);
     if(near&&nd<(c.type==='d'?190:110)&&!pulled){const dx=c.x-near.x,dy=c.y-near.y,d=nd||1;ax=dx/d*.8+ax*.2;ay=dy/d*.8+ay*.2;sp*=c.type==='g'?1.1:1.5;}
     if(pulled)sp*=.15;
@@ -196,6 +201,13 @@ function render(g,dt,names){
     if(((y/Q)+Math.floor(tt*3))%5===0){ctx.fillStyle='#4aa0c8';ctx.fillRect(x+Q*3+((y*7)%60),y+4,Q*2,4);}}
   // jogadores
   g.ps.forEach(p=>{
+    if(p.sw>0){const P=SP.ppl[g.ps.indexOf(p)%SP.ppl.length],a=p.swT*7;
+      ctx.fillStyle='#e8f6ff';for(let s=0;s<6;s++){const an=a*.6+s*1.05;ctx.fillRect(Math.round(p.x+Math.cos(an)*30)-4,Math.round(p.y+12+Math.sin(an)*9)-4,8,8);}
+      ctx.save();ctx.beginPath();ctx.rect(p.x-60,p.y-80,120,92);ctx.clip();ctx.translate(Math.round(p.x),Math.round(p.y-6));ctx.rotate(a);spr(P[0],P[1],0,0,3.5,false);ctx.restore();
+      ctx.fillStyle='#7fd0f0';ctx.fillRect(Math.round(p.x)-36,Math.round(p.y)+10,72,6);
+      ctx.save();ctx.translate(Math.round(p.x+26),Math.round(p.y-44));ctx.rotate(Math.sin(p.swT*9)*.5);ctx.fillStyle='#FFD7B0';ctx.fillRect(-4,-14,8,22);ctx.restore();
+      ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='800 17px Inter';const nm=(names&&names[p.id])||p.name;ctx.fillStyle='rgba(0,0,0,.55)';const tw=ctx.measureText(nm).width+12;ctx.fillRect(p.x-tw/2,p.y-PR-50,tw,21);ctx.fillStyle='#fff';ctx.fillText(nm,p.x,p.y-PR-39);
+      return;}
     ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(p.x+4,p.y+8,PR,PR*.7,0,0,7);ctx.fill();
     if(p.dashT>0){ctx.fillStyle=p.col+'55';ctx.beginPath();ctx.arc(p.x-p.fx*22,p.y-p.fy*22,PR*.9,0,7);ctx.fill();}
     ctx.strokeStyle=p.col;ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(p.x,p.y+20,PR,PR*.45,0,0,7);ctx.stroke();
