@@ -50,6 +50,9 @@ Na tela inicial escolha TACO (bets de rua). Duplas (1º e 3º contra 2º e 4º, 
 ### Queimada (Modo TV)
 Na tela inicial escolha QUEIMADA. Dois times (1º, 3º, 5º… contra 2º, 4º, 6º…), até 8, vagas viram bots. Com a bola: segura AÇÃO e solta pra arremessar (o joystick mira; sem mirar, vai no adversário mais perto). Sem bola: AÇÃO tenta pegar no ar e PULAR desvia. Queimado vai pro cemitério atrás do time rival e volta se queimar alguém de lá. Time sem ninguém na quadra perde a rodada; melhor de 3.
 
+### Bolinha de gude (Modo TV)
+Na tela inicial escolha GUDE. Até 4, um de cada vez (com 1 jogador entra 1 bot). Na sua vez, mire com o joystick, segure JOGAR pra dar força e solte. Bolinha que sair do triângulo é sua e você joga de novo (até 3 seguidas). Acertou a búlica de outro: MATOU, toma 1 bolinha dele. Acabou o triângulo, ganha quem tiver mais.
+
 
 ### Créditos de arte
 Sprites pixel art do Pega Caranguejo: [Kenney](https://kenney.nl) — Tiny Town e Tiny Dungeon (CC0).
