@@ -98,6 +98,11 @@ table.tb{width:100%;border-collapse:collapse;font-size:13px;font-weight:700;back
 #campLast{display:flex;flex-direction:column;gap:3px;font-size:12px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;color:#0f3a20;font-weight:800;padding:10px 16px;border-radius:12px;z-index:30;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;text-align:center;font-size:14px}
 #toast.show{opacity:1}
+#qr{display:block;margin:8px auto 2px;width:190px;height:190px;background:#fff;border-radius:12px;padding:8px;image-rendering:pixelated}
+#padinfo{position:fixed;left:0;right:0;top:64px;text-align:center;pointer-events:none;z-index:3;color:#fff;font-weight:900}
+#padinfo img{width:84px;height:84px;object-fit:contain;display:block;margin:0 auto 6px}
+#padinfo .n{font-size:56px;line-height:1}
+#padinfo .s{font-size:13px;letter-spacing:2px;opacity:.8;margin-top:6px}
 </style>
 </head>
 <body>
@@ -107,6 +112,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:13px;font-weight:700;back
 <button id="quit" class="hidden" aria-label="Sair">✕</button>
 <div id="topbtns" class="hidden"><button id="bEmo" class="hidden" aria-label="Reações">😀</button><button id="bSnd" aria-label="Som">🔊</button><button id="bFs" aria-label="Tela cheia">⛶</button></div>
 <div id="emobar" class="hidden"></div>
+<div id="padinfo" class="hidden"></div>
 <div id="spec" class="hidden">Assistindo — escolha um time na sala pra jogar</div>
 
 <div id="ctrl" class="hidden">
@@ -131,6 +137,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:13px;font-weight:700;back
     <button id="bCamp" class="big">🏆 CAMPEONATO</button>
     <div class="sep">ONLINE · <span id="netst">conectando…</span></div>
     <button id="bHost" class="big alt" disabled>CRIAR SALA</button>
+    <button id="bTv" class="big alt hidden">📺 MODO TV (celular vira controle)</button>
     <div class="row"><input id="codeIn" maxlength="15" placeholder="CÓDIGO" autocomplete="off"><button id="bJoin" disabled>ENTRAR</button></div>
     <p class="help">Joystick no lado esquerdo · segure <b>CHUTE</b> pra mais força · <b>PASSE</b> mira no companheiro mais à frente.<br>No PC: WASD/setas, Espaço chuta, J passa, Shift sprint, K segura.<br>Curva: comece o chute numa direção e puxe o joystick pro lado antes de soltar.</p>
   </div>
@@ -139,6 +146,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:13px;font-weight:700;back
 <div id="room" class="screen hidden">
   <div class="card">
     <div class="code">SALA<b id="rcode">----</b></div>
+    <img id="qr" class="hidden" alt="QR Code da sala">
     <p class="help" id="roomTip">Seus amigos abrem este mesmo link, tocam em ENTRAR e digitam o código.</p>
     <div class="seg" id="roomMode"><button data-m="2" class="on">2v2</button><button data-m="4">4v4</button></div>
     <div class="teams">
@@ -149,6 +157,17 @@ table.tb{width:100%;border-collapse:collapse;font-size:13px;font-weight:700;back
     <p class="help" id="roomHint">Vagas vazias viram bots.</p>
     <button id="bStart" class="big">COMEÇAR</button>
     <button id="bLeave" class="ghost">Sair da sala</button>
+  </div>
+</div>
+
+<div id="padj" class="screen hidden">
+  <div class="card">
+    <h1>RACHÃO<span>FUTSAL</span></h1>
+    <div class="code">CONTROLE<b id="padCode">----</b></div>
+    <input id="padNick" maxlength="12" placeholder="Seu apelido" autocomplete="off">
+    <button id="bPadGo" class="big">🎮 ENTRAR COMO CONTROLE</button>
+    <p class="help">O jogo aparece na tela do notebook/TV. Aqui fica só o controle.</p>
+    <button id="bPadOut" class="ghost">Jogar normal neste celular</button>
   </div>
 </div>
 
@@ -220,7 +239,7 @@ const cv=$('cv'),ctx=cv.getContext('2d');
 let mode='menu';          // menu | off | host | client
 let S=null;               // simulação (offline/host)
 let mySlot=-1,myTeam=0,flip=1;
-let room=null,net=null,myPeer=null,code='';
+let room=null,net=null,myPeer=null,code='',tvMode=false,padMode=false;
 let hostN=2,slots=[],hostLobby=true,pubAcc=0;
 let cview=null,lastG=null,hostSeen=0,joinedAt=0,teamPicked=false;
 let offN=2;
@@ -241,7 +260,7 @@ function viewMat(){
   return [0,-flip*s,flip*s,0,cx-flip*s*H/2,cy+flip*s*W/2,s];
 }
 const toScr=(x,y)=>[M[0]*x+M[2]*y+M[4],M[1]*x+M[3]*y+M[5]];
-function scrToCourt(jx,jy){return portrait?[-flip*jy,flip*jx]:[flip*jx,flip*jy];}
+function scrToCourt(jx,jy){if(padMode)return[jx,jy];return portrait?[-flip*jy,flip*jx]:[flip*jx,flip*jy];}
 
 // ---------- controles ----------
 const joy={id:null,ox:0,oy:0,jx:0,jy:0};
@@ -566,9 +585,9 @@ function hud(sc,tm){
 }
 
 // ---------- telas ----------
-function show(id){for(const s of ['menu','room','end','camp'])$(s).classList.toggle('hidden',s!==id);}
-function gameUI(on){for(const s of ['hud','quit','topbtns','ctrl'])$(s).classList.toggle('hidden',!on);if(!on)$('spec').classList.add('hidden');
-  $('bEmo').classList.toggle('hidden',!(on&&(mode==='host'||mode==='client')));$('emobar').classList.add('hidden');}
+function show(id){for(const s of ['menu','room','end','camp','padj'])$(s).classList.toggle('hidden',s!==id);}
+function gameUI(on){for(const s of ['hud','quit','topbtns','ctrl'])$(s).classList.toggle('hidden',!on);if(tvMode)$('ctrl').classList.add('hidden');if(!on)$('padinfo').classList.add('hidden');if(!on)$('spec').classList.add('hidden');
+  $('bEmo').classList.toggle('hidden',!(on&&!tvMode&&(mode==='host'||mode==='client')));$('emobar').classList.add('hidden');}
 function segPick(el,cb){el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;el.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));cb(+b.dataset.m);});}
 segPick($('offMode'),m=>offN=m);
 let offDiff=1,hostDiff=1;segPick($('offDiff'),m=>offDiff=m);
@@ -661,27 +680,75 @@ function lanRoom(P){
         leave(){try{ws.onclose=null;ws.close();}catch(e){}}};
     }};
 }
+function loadScript(src){return new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=src;sc.onload=res;sc.onerror=rej;document.head.appendChild(sc);});}
+function peerRoom(){
+  const PFX='rachao-fut-',OPT=window.__peerOpt||{debug:0};
+  return {web:true,
+    host(code){return new Promise((resolve,reject)=>{
+      const pz=new Peer(PFX+code,OPT),peers=new Map(),me={peer:'h',presence:{},sameTab:true},conns=new Map();peers.set('h',me);
+      const bc=(o,ex)=>conns.forEach((c,id)=>{if(id!==ex&&c.open)try{c.send(o);}catch(e){}});
+      let ok=false;
+      pz.on('open',()=>{ok=true;resolve({peers:()=>[...peers.values()],
+        presence(o){Object.assign(me.presence,o);bc({u:'h',p:o});return Promise.resolve();},
+        leave(){try{pz.destroy();}catch(e){}}});});
+      pz.on('error',e=>{if(!ok){try{pz.destroy();}catch(x){}reject(e);}});
+      pz.on('disconnected',()=>{try{pz.reconnect();}catch(e){}});
+      pz.on('connection',c=>{
+        c.on('open',()=>{conns.set(c.peer,c);peers.set(c.peer,{peer:c.peer,presence:{},sameTab:false});
+          c.send({me:c.peer,all:[...peers.values()].map(p=>[p.peer,p.presence])});});
+        c.on('data',m=>{const p=peers.get(c.peer);if(!p||!m||!m.p)return;Object.assign(p.presence,m.p);bc({u:c.peer,p:m.p},c.peer);});
+        const gone=()=>{conns.delete(c.peer);if(peers.delete(c.peer))bc({x:c.peer});};
+        c.on('close',gone);c.on('error',gone);});
+    });},
+    connect(code){return new Promise((resolve,reject)=>{
+      const pz=new Peer(OPT),peers=new Map();let me=null,conn=null,done=false;
+      const fail=msg=>{if(done)return;done=true;try{pz.destroy();}catch(e){}const e=new Error(msg);e.code=msg;reject(e);};
+      const t=setTimeout(()=>fail('sala não encontrada'),12000);
+      pz.on('error',e=>{if(e&&e.type==='peer-unavailable')fail('sala não encontrada');else if(!done)fail((e&&e.type)||'erro');});
+      pz.on('open',()=>{conn=pz.connect(PFX+code,{serialization:'json',reliable:true});
+        conn.on('data',m=>{if(!m)return;
+          if(m.me&&!me){me={peer:m.me,presence:{},sameTab:true};(m.all||[]).forEach(([id,pr])=>{if(id!==m.me)peers.set(id,{peer:id,presence:pr||{},sameTab:false});});peers.set(me.peer,me);
+            if(!done){done=true;clearTimeout(t);resolve({peers:()=>[...peers.values()],
+              presence(o){Object.assign(me.presence,o);try{if(conn.open)conn.send({p:o});}catch(e){}return Promise.resolve();},
+              leave(){try{pz.destroy();}catch(e){}}});}return;}
+          if(m.u){let p=peers.get(m.u);if(!p){p={peer:m.u,presence:{},sameTab:false};peers.set(m.u,p);}Object.assign(p.presence,m.p||{});}
+          else if(m.x)peers.delete(m.x);});
+        conn.on('close',()=>{[...peers.keys()].forEach(k=>{if(!me||k!==me.peer)peers.delete(k);});});});
+    });}};
+}
+function initPeer(){
+  Promise.all([loadScript('https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'),loadScript('https://unpkg.com/qrcode-generator@1.4.4/qrcode.js')])
+    .then(()=>{if(typeof Peer!=='function')throw 0;room=peerRoom();setNet(true);$('bTv').classList.remove('hidden');padBoot();})
+    .catch(()=>{setNet(false);padBoot();});
+}
 (function initRoom(){
   const P=lanPlugin();
   if(P){room=lanRoom(P);setNet(true);$('netst').textContent='rede local (Wi‑Fi/hotspot)';
     $('roomTip').textContent='Todos no mesmo Wi‑Fi ou hotspot. Seus amigos abrem o app, tocam em ENTRAR e digitam o código.';return;}
   const c=window.claude;
-  if(!c||!c.use){setTimeout(()=>{const c2=window.claude;if(c2&&c2.use)c2.use('room').then(r=>{room=r;setNet(!!r);}).catch(()=>setNet(false));else setNet(false);},1500);return;}
+  if(!c||!c.use){setTimeout(()=>{const c2=window.claude;if(c2&&c2.use)c2.use('room').then(r=>{room=r;setNet(!!r);}).catch(()=>setNet(false));else initPeer();},1500);return;}
   c.use('room').then(r=>{room=r;setNet(!!r);}).catch(()=>setNet(false));
 })();
+const padParam=(()=>{try{return (new URLSearchParams(location.search).get('c')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4);}catch(e){return'';}})();
+function padBoot(){if(padParam.length!==4||mode!=='menu')return;padMode=true;$('padCode').textContent=padParam;
+  try{$('padNick').value=localStorage.getItem('rf_nick')||'';}catch(e){}show('padj');}
+$('bPadGo').onclick=()=>{if(!room)return toast('Sem conexão');$('nick').value=$('padNick').value;$('codeIn').value=padParam;padMode=true;
+  try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{});}catch(e){}joinRoom();};
+$('bPadOut').onclick=()=>{padMode=false;history.replaceState(null,'',location.pathname);toMenu();};
 function genCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<4;i++)s+=A[Math.floor(Math.random()*A.length)];return s;}
 function getMyPeer(){if(!net)return null;const p=net.peers().find(x=>x.sameTab);return p?p.peer:myPeer;}
 
-async function hostRoom(){
+async function hostRoom(tv){
   if(!room)return toast('Online indisponível aqui');
-  code=genCode();
-  try{net=room.lan?await room.host(code):await room.join('fut-'+code.toLowerCase());}catch(e){return toast('Não deu pra criar a sala ('+((e&&(e.code||e.message))||'erro')+')');}
-  mode='host';clubs=hostClubs.slice();hostN=2;slots=Array(4).fill(null);myTeam=0;S=null;hostLobby=true;
+  tvMode=tv===true;net=null;
+  for(let k=0;k<3&&!net;k++){code=genCode();
+    try{net=room.host?await room.host(code):await room.join('fut-'+code.toLowerCase());}catch(e){if(k<2&&e&&e.type==='unavailable-id')continue;tvMode=false;return toast('Não deu pra criar a sala ('+((e&&(e.code||e.message))||'erro')+')');}}
+  mode='host';clubs=hostClubs.slice();hostN=2;slots=Array(4).fill(null);myTeam=tvMode?-1:0;S=null;hostLobby=true;
   $('roomMode').querySelectorAll('button').forEach(b=>{b.disabled=false;b.classList.toggle('on',b.dataset.m==='2');});
   $('roomDiff').querySelectorAll('button').forEach(b=>b.disabled=false);
-  try{await net.presence({n:nick(),t:0,h:1,g:pack()});}catch(e){}
+  try{await net.presence({n:tvMode?'TV':nick(),t:tvMode?-1:0,h:1,g:pack()});}catch(e){}
   try{localStorage.setItem('rf_nick',nick());}catch(e){}
-  $('rcode').textContent=code;if(room.lan)$('roomTip').textContent='Todos no mesmo Wi‑Fi ou hotspot. Seus amigos abrem o app, tocam em ENTRAR e digitam o código'+(net.ips&&net.ips.length?' (ou o IP '+net.ips[0]+').':'.');paintHeads();$('bStart').classList.remove('hidden');$('roomHint').textContent='Vagas vazias viram bots.';
+  $('rcode').textContent=code;tvRoomUI();if(room.lan)$('roomTip').textContent='Todos no mesmo Wi‑Fi ou hotspot. Seus amigos abrem o app, tocam em ENTRAR e digitam o código'+(net.ips&&net.ips.length?' (ou o IP '+net.ips[0]+').':'.');paintHeads();$('bStart').classList.remove('hidden');$('roomHint').textContent='Vagas vazias viram bots.';
   lobbySig='';show('room');
 }
 async function joinRoom(){
@@ -690,7 +757,7 @@ async function joinRoom(){
   const c=ipHint?'':raw.toUpperCase().replace(/[^A-Z0-9]/g,'');
   if(!ipHint&&c.length!==4)return toast('Digite o código de 4 letras');
   if(room.lan)toast(ipHint?'Conectando…':'Procurando a sala na rede…');
-  try{net=room.lan?await room.connect(c,ipHint):await room.join('fut-'+c.toLowerCase());}catch(e){return toast('Não deu pra entrar ('+((e&&(e.code||e.message))||'erro')+')');}
+  try{net=room.connect?await room.connect(c,ipHint):await room.join('fut-'+c.toLowerCase());}catch(e){return toast('Não deu pra entrar ('+((e&&(e.code||e.message))||'erro')+')');}
   code=c||'----';mode='client';myTeam=-1;teamPicked=false;cview=null;lastG=null;joinedAt=performance.now();hostSeen=performance.now();
   try{await net.presence({n:nick(),t:-1,i:[0,0,0,0,0,0,0,9999,0]});}catch(e){}
   try{localStorage.setItem('rf_nick',nick());}catch(e){}
@@ -699,9 +766,20 @@ async function joinRoom(){
   $('roomHint').textContent='Procurando o host…';
   lobbySig='';show('room');
 }
-$('bHost').onclick=hostRoom;$('bJoin').onclick=joinRoom;
+$('bHost').onclick=()=>hostRoom(false);$('bTv').onclick=()=>hostRoom(true);$('bJoin').onclick=joinRoom;
 $('codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')joinRoom();});
-function leaveNet(){try{net&&net.leave();}catch(e){}net=null;toMenu();}
+function leaveNet(){try{net&&net.leave();}catch(e){}net=null;tvMode=false;tvRoomUI();toMenu();if(padMode)show('padj');}
+function tvRoomUI(){
+  const tv=tvMode&&mode==='host';$('qr').classList.toggle('hidden',!tv);$('ja').classList.toggle('hidden',tv);$('jb').classList.toggle('hidden',tv);
+  if(!tv)return;
+  const url=location.origin+location.pathname+'?c='+code;
+  try{const q=qrcode(0,'M');q.addData(url);q.make();$('qr').src=q.createDataURL(6,2);}catch(e){$('qr').classList.add('hidden');}
+  $('roomTip').textContent='Escaneie o QR Code com o celular (mesmo Wi‑Fi) — ele vira o controle. Ou abra '+location.host+location.pathname+' e digite o código.';
+}
+function padInfo(t,num){const key=t+'|'+num+'|'+clubs[t];const el=$('padinfo');el.classList.remove('hidden');if(el.dataset.k===key)return;el.dataset.k=key;
+  const c=club(t);el.textContent='';const im=document.createElement('img');im.src=c.img.src;im.alt='';
+  const nn=document.createElement('div');nn.className='n';nn.textContent=num==null?'👀':'#'+num;nn.style.color=c.c==='#151515'?'#fff':c.c;
+  const ss=document.createElement('div');ss.className='s';ss.textContent=num==null?'ASSISTINDO · ESCOLHA UM TIME':'VOCÊ · '+c.n.toUpperCase()+' · OLHE A TELA';el.append(im,nn,ss);}
 $('bLeave').onclick=leaveNet;
 function setTeam(t){myTeam=t;teamPicked=true;if(net)net.presence({t}).catch(()=>{});lobbySig='';}
 $('ja').onclick=()=>setTeam(0);$('jb').onclick=()=>setTeam(1);
@@ -917,14 +995,15 @@ function loop(now){
       pubAcc+=dt;if(pubAcc>=1/30){pubAcc=0;net.presence({g:pack()}).catch(()=>{});}
       const names=slots.map(pr=>{if(!pr)return'';if(pr===myPeer)return'VOCÊ';const p=byPeer[pr];return p?String(p.presence.n||'').slice(0,12):'';});
       view=simView(S,i=>names[i]);hud(S.sc,S.tm);
-      $('spec').classList.toggle('hidden',mySlot>=0);
+      $('spec').classList.toggle('hidden',mySlot>=0||tvMode);
       if(S.ph===3&&$('end').classList.contains('hidden'))showEnd(S.sc,true,S.st,fn);
     }else{lobbyAcc+=dt;if(lobbyAcc>.2){lobbyAcc=0;renderLobby();}}
   }else if(mode==='client'&&net){
     view=clientUpdate(dt);
   }
   const want=!!view&&view.ph!==3;if(want!==ambOn){ambOn=want;setAmb(want);}
-  render(view,dt);
+  if(padMode&&!view)$('padinfo').classList.add('hidden');
+  render(padMode?null:view,dt);
   requestAnimationFrame(loop);
 }
 function simView(s,nameOf){return{n:s.n,ph:s.ph,gT:s.gTeam,hd:s.holder,hT:s.holdT,b:s.ball,ps:s.ps,me:mySlot,names:s.ps.map((p,i)=>nameOf(i))};}
@@ -953,7 +1032,7 @@ function clientUpdate(dt){
   if(!$('room').classList.contains('hidden')){show(null);gameUI(true);hudCache='';ctl.k=ctl.p=ctl.d=ctl.h=0;ctl.dashAt=ctl.holdAt=-1e9;}
   const n=g.n===4?4:2,sl=Array.isArray(g.sl)?g.sl:[];
   mySlot=sl.indexOf(me);
-  const t=mySlot>=0?(mySlot<n?0:1):(myTeam===1?1:0);flip=t===1?-1:1;
+  const t=mySlot>=0?(mySlot<n?0:1):(myTeam===1?1:0);flip=padMode?1:(t===1?-1:1);if(padMode)padInfo(t,mySlot>=0?(NUMS[n]||NUMS[2])[mySlot%n]:null);
   $('spec').classList.toggle('hidden',mySlot>=0);
   const peers=net.peers(),byPeer={};peers.forEach(p=>byPeer[p.peer]=p);
   if(!cview||cview.ps.length!==g.p.length){

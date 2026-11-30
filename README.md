@@ -11,7 +11,13 @@ Jogo de futsal visto de cima, para celular, em 2v2 ou 4v4.
 
 Controles: joystick no lado esquerdo da tela. No PC: WASD/setas, Espaço chuta, J passa, Shift sprint, K segura.
 
-> As salas online só funcionam na versão aberta pelo Claude. Aqui no GitHub Pages ficam o treino e o campeonato.
+## 📺 Modo TV (celular vira controle)
+
+1. No notebook (ou TV), abra o link do jogo e toque em **MODO TV**.
+2. Escaneie o QR Code com o celular — todos no mesmo Wi‑Fi.
+3. O jogo aparece no notebook; o celular vira só o controle.
+
+As salas online normais (CRIAR SALA / ENTRAR) também funcionam pelo link, cada um jogando no próprio celular.
 
 ## Android (APK)
 
