@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 npm install --no-audit --no-fund
 rm -rf www android && mkdir www
-cp ../index.html www/ && cp -r ../escudos www/
+cp ../controle.html www/index.html
 npx cap add android
 PKG=android/app/src/main/java/com/jayaxp7/rachaofutsal
 mkdir -p "$PKG" && cp MainActivity.java "$PKG/"

@@ -750,7 +750,7 @@ async function hostRoom(tv){
   tvMode=tv===true;net=null;
   for(let k=0;k<3&&!net;k++){code=genCode();
     try{net=room.host?await room.host(code):await room.join('fut-'+code.toLowerCase());}catch(e){if(k<2&&e&&e.type==='unavailable-id')continue;tvMode=false;return toast('Não deu pra criar a sala ('+((e&&(e.code||e.message))||'erro')+')');}}
-  mode='host';clubs=hostClubs.slice();hostN=2;slots=Array(4).fill(null);myTeam=tvMode?-1:0;S=null;hostLobby=true;
+  cxSig='';mode='host';clubs=hostClubs.slice();hostN=2;slots=Array(4).fill(null);myTeam=tvMode?-1:0;S=null;hostLobby=true;
   $('roomMode').querySelectorAll('button').forEach(b=>{b.disabled=false;b.classList.toggle('on',b.dataset.m==='2');});
   $('roomDiff').querySelectorAll('button').forEach(b=>b.disabled=false);
   try{await net.presence({n:tvMode?'TV':nick(),t:tvMode?-1:0,h:1,g:pack()});}catch(e){}
@@ -779,9 +779,9 @@ function leaveNet(){try{net&&net.leave();}catch(e){}net=null;tvMode=false;tvRoom
 function tvRoomUI(){
   const tv=tvMode&&mode==='host';$('qr').classList.toggle('hidden',!tv);$('ja').classList.toggle('hidden',tv);$('jb').classList.toggle('hidden',tv);
   if(!tv)return;
-  const url=location.origin+location.pathname+'?c='+code;
+  const url=location.origin+location.pathname.replace(/[^/]*$/,'')+'controle.html?c='+code;
   try{const q=qrcode(0,'M');q.addData(url);q.make();$('qr').src=q.createDataURL(6,2);}catch(e){$('qr').classList.add('hidden');}
-  $('roomTip').textContent='Escaneie o QR Code com o celular (mesmo Wi‑Fi) — ele vira o controle. Ou abra '+location.host+location.pathname+' e digite o código.';
+  $('roomTip').textContent='Escaneie o QR Code com o celular (mesmo Wi‑Fi) ou abra o app Rachão Controle e digite o código.';
 }
 function padInfo(t,num){const key=t+'|'+num+'|'+clubs[t];const el=$('padinfo');el.classList.remove('hidden');if(el.dataset.k===key)return;el.dataset.k=key;
   const c=club(t);el.textContent='';const im=document.createElement('img');im.src=c.img.src;im.alt='';
@@ -985,14 +985,15 @@ function loop(now){
     view=simView(S,i=>i===mySlot?'VOCÊ':'');hud(S.sc,S.tm);
     if(S.ph===3&&$('end').classList.contains('hidden'))showEnd(S.sc,true,S.st,fn);
   }else if(mode==='host'&&net){
-    syncSlots();myPeer=getMyPeer();
+    syncSlots();myPeer=getMyPeer();publishCx(dt);
     if(!hostLobby&&S){
       mySlot=slots.indexOf(myPeer);
       acc+=dt;
       const peers=net.peers(),byPeer={};peers.forEach(p=>byPeer[p.peer]=p);
       while(acc>=FIX){
         const inp=S.ps.map((p,idx)=>{const pr=slots[idx];if(!pr)return null;if(pr===myPeer)return localInput();
-          const peer=byPeer[pr],a=peer&&peer.presence&&Array.isArray(peer.presence.i)?peer.presence.i:null;
+          const peer=byPeer[pr];if(peer&&peer.presence&&peer.presence.c&&typeof peer.presence.c==='object')return genIn(peer.presence.c);
+          const a=peer&&peer.presence&&Array.isArray(peer.presence.i)?peer.presence.i:null;
           if(!a)return{jx:0,jy:0,k:0,kp:0,p:0,d:0,h:0,ka:null,kc:0};
           return{jx:clamp((+a[0]||0)/100,-1,1),jy:clamp((+a[1]||0)/100,-1,1),k:a[2]|0,kp:clamp((a[3]|0)/100,0,1),p:a[4]|0,d:a[5]|0,h:a[6]|0,ka:(a[7]==null||+a[7]===9999||!isFinite(+a[7]))?null:+a[7]/100,kc:clamp((+a[8]||0)/100,-1,1)};});
         step(S,FIX,inp);acc-=FIX;
@@ -1013,6 +1014,19 @@ function loop(now){
   render(view,dt);
   requestAnimationFrame(loop);
 }
+// controle genérico (controle.html): j=[jx,jy]*100, b=[[apertos,solturas,ms,ânguloAperto*100,ânguloSoltura*100],...]
+function genIn(c){const j=Array.isArray(c.j)?c.j:[0,0],b=Array.isArray(c.b)?c.b:[],g=i=>Array.isArray(b[i])?b[i]:[0,0,0,9999,9999];
+  const k=g(0),aa=+k[3],ra=+k[4],ka=(!isFinite(aa)||aa===9999)?null:aa/100;let kc=0;
+  if(ka!=null&&isFinite(ra)&&ra!==9999){const r=ra/100;kc=clamp((Math.cos(ka)*Math.sin(r)-Math.sin(ka)*Math.cos(r))*1.3,-1,1);if(Math.abs(kc)<.25)kc=0;}
+  return{jx:clamp((+j[0]||0)/100,-1,1),jy:clamp((+j[1]||0)/100,-1,1),k:k[1]|0,kp:clamp((+k[2]||0)/750,0,1),p:g(1)[0]|0,d:g(2)[0]|0,h:g(3)[0]|0,ka,kc};}
+const FUT_BTNS=[{l:'CHUTE',c:'#FFD43B',t:'charge',ms:750},{l:'PASSE',c:'#7FE3FF'},{l:'SPRINT',c:'#B98CFF',cd:DASH_CD},{l:'SEGURAR',c:'#7CFF6B'}];
+let cxSig='',cxAcc=0;
+function publishCx(dt){cxAcc+=dt;if(cxAcc<.25)return;cxAcc=0;
+  const n=hostN,pl={};slots.forEach((pr,i)=>{if(!pr||pr===myPeer)return;const t=i<n?0:1,c=club(t);pl[pr]={l:'#'+(NUMS[n]||NUMS[2])[i%n],c:c.c,img:c.img.src};});
+  const ph=hostLobby||!S?'lobby':(S.ph===3?'end':'play');
+  let sc='';if(S&&!hostLobby){const tt=Math.max(0,Math.ceil(S.tm));sc=S.sc[0]+' x '+S.sc[1]+(ph==='play'?' · '+Math.floor(tt/60)+':'+String(tt%60).padStart(2,'0'):'');}
+  const cx={v:1,gm:'futsal',title:'⚽ Rachão Futsal',ph,btns:FUT_BTNS,teams:[0,1].map(t=>({n:club(t).n,c:club(t).c,img:club(t).img.src})),pl,sc};
+  const sig=JSON.stringify(cx);if(sig===cxSig)return;cxSig=sig;net.presence({cx}).catch(()=>{});}
 function simView(s,nameOf){return{n:s.n,ph:s.ph,gT:s.gTeam,hd:s.holder,hT:s.holdT,b:s.ball,ps:s.ps,me:mySlot,names:s.ps.map((p,i)=>nameOf(i))};}
 function showEnd(sc,canAgain,st,names){
   renderStats(st,names||[]);

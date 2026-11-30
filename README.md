@@ -23,6 +23,6 @@ As salas online normais (CRIAR SALA / ENTRAR) também funcionam pelo link, cada 
 
 Baixe em **Releases → rachao-futsal.apk** e instale no celular (permita "instalar apps desconhecidos").
 
-O app é só o **controle** (na horizontal): no notebook abra o jogo e toque em **MODO TV**; no app digite o apelido e o código que aparece na tela.
+O app é um **controle genérico** (na horizontal): no notebook abra o jogo e toque em **MODO TV**; no app digite o apelido e o código que aparece na tela. O controle lê qual jogo a TV está rodando e monta os botões sozinho (`controle.html`). Sem o app, dá pra abrir `controle.html` pelo QR Code.
 
 O APK é gerado automaticamente pelo GitHub Actions a cada push (`android-build/`).
