@@ -121,7 +121,11 @@ function step(g,dt,inputs){
     if(p.dashT>0){p.vx=p.fx*640;p.vy=p.fy*640;}
     else{const a=Math.min(1,dt*(p.stun>0?3:10));p.vx+=(mx*sp-p.vx)*a;p.vy+=(my*sp-p.vy)*a;}
     p.x=clamp(p.x+p.vx*dt,PR,CW-PR);p.y=clamp(p.y+p.vy*dt,PR,CH-PR);
-    if(wet&&!p.wet&&p.bag.length)dropBag(g,p,'water');p.wet=wet;
+    if(p.x+PR*.5>g.tide){ // a maré leva: perde o balaio e volta pro barco
+      if(p.bag.length)dropBag(g,p,'water');else{float(g,p.x,p.y-40,'A MARÉ LEVOU!','#7FE3FF');snd('splash');}
+      p.x=BOAT.x+BOAT.w+40;p.y=clamp(BOAT.y+BOAT.h/2+(Math.random()-.5)*BOAT.h*.8,PR,CH-PR);p.vx=p.vy=0;p.dashT=0;p.stun=Math.max(p.stun,.6);p.fx=1;p.fy=0;
+      float(g,p.x,p.y-44,'💦','#7FE3FF');}
+    p.wet=false;
     if(inBoat(p)&&p.bag.length){const pts=bagPts(p);p.score+=pts;float(g,p.x,p.y-44,'+'+pts+' NO BARCO! 🛶','#7CFF6B');snd('boat');p.bag=[];}
   });
   // colisões jogador × jogador e raízes
