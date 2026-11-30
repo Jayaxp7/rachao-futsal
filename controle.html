@@ -103,6 +103,12 @@ button{font-family:Inter;cursor:pointer}
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
+// app (APK): abre sempre a versão mais nova do controle no site, se tiver internet — assim jogo novo não precisa reinstalar
+(function(){if(location.hostname!=='localhost'||/[?&]local=1/.test(location.search))return;
+  const U='https://jayaxp7.github.io/rachao-futsal/controle.html',ac=window.AbortController?new AbortController():null;if(ac)setTimeout(()=>ac.abort(),2500);
+  fetch(U,{cache:'no-store',signal:ac?ac.signal:undefined}).then(r=>{if(r.ok)location.replace(U+location.search);}).catch(()=>{});})();
+</script>
+<script>
 'use strict';
 const $=id=>document.getElementById(id);
 const PFX='rachao-fut-',OPT=window.__peerOpt||{debug:0};

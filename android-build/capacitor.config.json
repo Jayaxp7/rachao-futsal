@@ -1,6 +1,12 @@
 {
   "appId": "com.jayaxp7.rachaofutsal",
-  "appName": "Rachão Controle",
+  "appName": "Rach\u00e3o Controle",
   "webDir": "www",
-  "server": { "androidScheme": "http", "cleartext": true }
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true,
+    "allowNavigation": [
+      "jayaxp7.github.io"
+    ]
+  }
 }

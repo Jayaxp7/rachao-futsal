@@ -87,7 +87,7 @@ function step(g,dt,inputs){g.t+=dt;g.fl=g.fl.filter(f=>(f.t-=dt)>0);g.shake=Math
   if(g.slam&&!g.slam.hit)return;
   // entradas dos celulares (a seq só conta se mudou)
   g.ps.forEach((p,i)=>{if(p.bot)return;const c=inputs&&inputs[p.id],d=c&&Array.isArray(c.d)?c.d:null;if(!d)return;const sq=+d[0]||0;
-    if(p.seq==null){p.seq=sq;return;}if(sq===p.seq)return;p.seq=sq;
+    p.ok=1;if(p.seq==null){p.seq=sq;return;}if(sq===p.seq)return;p.seq=sq;
     if(g.turn===i&&p.hand.includes(+d[1])&&sides(g,+d[1]))place(g,i,+d[1],+d[2]||0);});
   if(g.rs!=='play'||(g.slam&&!g.slam.hit))return;
   g.tT+=dt;const p=g.ps[g.turn];
@@ -135,8 +135,7 @@ function render(g,dt,names){
   // jogadores
   g.ps.forEach((p,i)=>{const S=SEAT[i],me=g.turn===i&&g.rs==='play',C=window.Crab;
     const n=p.hand.length;
-    if(g.reveal){p.hand.forEach((id,j)=>{const o=(j-(n-1)/2)*(S.a?44:84);drawTile(ctx,TILES[id][0],TILES[id][1],S.a?S.x+(i===1?50:-50):S.x+o,S.a?S.y+o:S.y+(i===0?-58:58),S.a,1.6*1.0+.4,1);});}
-    else for(let j=0;j<n;j++){const o=(j-(n-1)/2)*(S.a?24:48);drawBack(ctx,S.a?S.x+(i===1?44:-44):S.x+o,S.a?S.y+o:S.y+(i===0?-50:50),S.a,1.6);}
+    for(let j=0;j<n;j++){const o=(j-(n-1)/2)*(S.a?24:48);drawBack(ctx,S.a?S.x+(i===1?44:-44):S.x+o,S.a?S.y+o:S.y+(i===0?-50:50),S.a,1.6);}
     // placa com nome
     ctx.font='800 20px Inter';const tw=Math.max(120,ctx.measureText(p._nm).width+70),bx=S.x-tw/2,by=S.y-22;
     if(me){const a=.5+.5*Math.sin(t*8);R(bx-6,by-6,tw+12,56,'rgba(255,212,59,'+(.35+.4*a)+')');}
@@ -144,6 +143,7 @@ function render(g,dt,names){
     if(C&&C.SP&&C.SP.ppl){const P=C.SP.ppl[p.ix%C.SP.ppl.length];C.spr(P[0],P[1],bx+30,S.y,2.2,false);}
     ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle=p.col;ctx.fillText(p._nm,bx+52,S.y);
     if(me&&!p.bot){const f=clamp(1-g.tT/TURN,0,1);R(bx,by+44,tw*f,5,f<.3?'#FF5A5A':'#7CFF6B');}
+    if(!p.bot&&!p.ok&&g.t>4){ctx.font='13px Bungee, Inter';ctx.textAlign='center';ctx.fillStyle='#FF8A8A';ctx.fillText('ATUALIZE O APP DO CONTROLE',S.x,by+62);}
     if(me){ctx.font='13px Bungee, Inter';ctx.textAlign='center';ctx.fillStyle='#FFD43B';ctx.fillText(p.bot?'PENSANDO…':'SUA VEZ!',S.x,by-16);}});
   // mão batendo
   if(s){const tt=s.t,y=tt<.2?s.y-520+520*Math.pow(tt/.2,2):tt<.42?s.y+(tt<.24?6:0):s.y-(tt-.42)*1800;
