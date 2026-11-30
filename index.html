@@ -80,6 +80,11 @@ button{font-family:Inter;cursor:pointer}
 .g-can .scene{background:linear-gradient(#4f9e3d 0 16px,#3a7f2e 16px 22px,#2f86c6 22px,#2a78b5 calc(100% - 22px),#3a7f2e calc(100% - 22px) calc(100% - 16px),#4f9e3d calc(100% - 16px))}
 .g-can .wv{position:absolute;height:4px;width:30px;background:#7fc6ef;border-radius:2px;animation:flow 2.2s linear infinite}
 @keyframes flow{from{transform:translateX(40px)}to{transform:translateX(-60px);opacity:0}}
+.g-dom .scene{background:repeating-linear-gradient(180deg,#84522a 0 14px,#7a4a24 14px 28px)}
+.g-dom .felt{position:absolute;left:58%;top:14px;right:14px;bottom:14px;background:#1d5e3a;border:4px solid #4a2a12;border-radius:6px}
+.g-dom canvas{position:absolute;image-rendering:pixelated}
+.g-dom .hd{animation:slam 1.6s ease-in infinite}
+@keyframes slam{0%,40%{transform:translateY(-50px)}55%{transform:translateY(0)}70%{transform:translateY(0)}100%{transform:translateY(-50px)}}
 .g-can .boat{animation:bob 1.4s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translateY(0) rotate(90deg)}50%{transform:translateY(-4px) rotate(90deg)}}
 .ghost{padding:11px;border:2px solid rgba(255,255,255,.25);border-radius:12px;background:transparent;color:#fff;font-weight:800}
@@ -178,6 +183,12 @@ table.tb{width:100%;border-collapse:collapse;font-size:13px;font-weight:700;back
         <i class="sp" style="background-position:0 -128px;left:calc(100% - 156px);top:34px"></i>
         <i class="sp" style="background-position:-448px -128px;left:calc(100% - 96px);top:34px"></i></div>
         <div class="txt"><b>CORRIDA<br>DE CANOA</b><span class="tag">📺 Modo TV · dois por canoa</span></div><span class="go">JOGAR ▶</span></button>
+      <button class="gcard g-dom" data-g="3"><div class="scene"><div class="felt"></div>
+        <canvas data-t="6,6" data-v="1" style="left:calc(58% + 14px);top:40px;width:26px;height:52px"></canvas>
+        <canvas data-t="6,3" style="left:calc(58% + 42px);top:53px;width:52px;height:26px"></canvas>
+        <canvas data-t="3,1" style="left:calc(58% + 96px);top:53px;width:52px;height:26px"></canvas>
+        <canvas class="hd" data-h="1" style="left:calc(58% + 98px);top:-2px;width:56px;height:76px"></canvas></div>
+        <div class="txt"><b>DOMINÓ</b><span class="tag">📺 Modo TV · duplas</span></div><span class="go">JOGAR ▶</span></button>
     </div>
     <p class="help">Nos jogos de Modo TV o notebook vira a tela e cada celular vira controle.</p>
   </div>
@@ -1099,7 +1110,10 @@ const MINI={1:{mod:()=>Crab,gm:'crab',title:'🦀 Pega Caranguejo',ico:'🦀',hi
     win:(w,n)=>w&&w.score>0?'🦀 '+n+' VENCEU':'NINGUÉM PEGOU NADA',sub:w=>(w?w.score:0)+' pts',line:p=>p.score+' pts'},
   2:{mod:()=>Canoa,gm:'canoa',title:'🛶 Corrida de Canoa',ico:'🛶',hint:'Aguardando a TV começar… Dois por canoa: um rema na esquerda e o outro na direita. Alternem os toques no REMAR e usem o joystick pra desviar!',room:'4 canoas, dois por canoa (esquerda e direita), até 8 jogadores na ordem que entraram. Vagas viram bots.',fill:()=>8,max:8,
     lobby:(ps,bn)=>{const o=[];for(let i=0;i<ps.length;i+=2)o.push({t:'🛶 '+ps[i].name+' (esq) + '+(ps[i+1]?ps[i+1].name:'?')+' (dir)',bot:ps[i].bot&&(!ps[i+1]||ps[i+1].bot)});return o;},
-    win:(w,n)=>'🛶 '+n+' VENCEU',sub:()=>'1º lugar',line:p=>(p.done?'chegou':Math.min(99,Math.round(p.x/Canoa.L*100))+'% do rio')}};
+    win:(w,n)=>'🛶 '+n+' VENCEU',sub:()=>'1º lugar',line:p=>(p.done?'chegou':Math.min(99,Math.round(p.x/Canoa.L*100))+'% do rio')},
+  3:{mod:()=>Domino,gm:'domino',title:'🁫 Dominó',ico:'🁫',hint:'Aguardando a TV começar… Suas pedras aparecem aqui no celular: na sua vez, toque numa pedra pra bater na mesa!',room:'Duplas: 1º e 3º (amarela) contra 2º e 4º (azul), na ordem que entraram. Ganha quem fizer 3 rodadas. Vagas viram bots.',fill:()=>4,max:4,
+    lobby:ps=>[0,1].map(t=>({t:(t?'🔵 ':'🟡 ')+ps[t].name+' + '+ps[t+2].name,bot:ps[t].bot&&ps[t+2].bot})),
+    win:(w,n)=>'🁫 '+n+' E '+String(w.mate).toUpperCase()+' VENCERAM',sub:w=>w.tw+' rodadas',line:p=>'dupla com '+p.mate+' · '+p.tw+' rodadas'}};
 const MG=()=>MINI[curGame].mod();
 function crabPlayers(){return net.peers().filter(p=>!(p.presence&&p.presence.h===1)).map(p=>({id:p.peer,name:String(p.presence.n||'Jogador').slice(0,12)}));}
 function gameSelUI(){const tv=tvMode&&mode==='host',cr=tv&&curGame>0;$('gameSel').classList.add('hidden');
@@ -1186,6 +1200,14 @@ resize();requestAnimationFrame(loop);
 </script>
 <script src="jogos/sprites.js"></script>
 <script src="jogos/caranguejo.js"></script>
+<script src="jogos/domino.js"></script>
 <script src="jogos/canoa.js"></script>
+<script>
+// pedrinhas e mão do card do dominó
+document.querySelectorAll('.g-dom canvas').forEach(c=>{const b=c.getContext('2d');
+  if(c.dataset.h){c.width=14*4;c.height=19*4;Domino.drawHand(b,7*4,19*4,'#FFD43B',4);return;}
+  const[l,r]=c.dataset.t.split(',').map(Number),f=Domino.face(l,r);
+  if(c.dataset.v){c.width=13;c.height=26;b.translate(13,0);b.rotate(Math.PI/2);}else{c.width=26;c.height=13;}b.drawImage(f,0,0);});
+</script>
 </body>
 </html>

@@ -49,6 +49,19 @@ button{font-family:Inter;cursor:pointer}
 #msg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;font-weight:800;font-size:14px;opacity:.7;max-width:40vw}
 #endov{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(6,20,12,.8);pointer-events:none}
 #endov b{font-family:Bungee;font-size:26px;color:#FFD43B}
+#dom{position:fixed;inset:0;background:#1d5e3a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:58px 10px 12px;z-index:1}
+#domW{font:16px Bungee,sans-serif;text-align:center;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.4)}
+#domW.my{color:#FFD43B;animation:pul .7s ease-in-out infinite alternate}@keyframes pul{to{transform:scale(1.06)}}
+#domE{font-weight:800;font-size:13px;color:#cfe9d6}
+#domHand{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;max-width:100%}
+#domHand canvas{image-rendering:pixelated;height:min(42vh,150px);aspect-ratio:1/2;border-radius:6px;transition:transform .1s}
+#domHand canvas.ok{box-shadow:0 0 0 4px #FFD43B;transform:translateY(-8px)}
+#domHand canvas.no{opacity:.45}
+#domSide{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:7}
+#domSide b{font:20px Bungee,sans-serif;color:#FFD43B}
+#domSide div{display:flex;gap:14px}
+#domSide button{padding:16px 22px;border:0;border-radius:14px;font:18px Bungee,sans-serif;background:#FFD43B;color:#2a1a00;box-shadow:0 5px 0 #b4501a}
+#domSide button.x{background:#555;color:#fff;box-shadow:0 5px 0 #222}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:rgba(0,0,0,.8);padding:10px 16px;border-radius:12px;font-weight:700;font-size:14px;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
 #toast.show{opacity:1}
 </style>
@@ -75,6 +88,8 @@ button{font-family:Inter;cursor:pointer}
 </div>
 
 <div id="play" class="hidden">
+  <div id="dom" class="hidden"><div id="domW"></div><div id="domHand"></div><div id="domE"></div></div>
+  <div id="domSide" class="hidden"><b>EM QUAL PONTA?</b><div><button id="dsL"></button><button id="dsR"></button></div><button class="x" id="dsX">CANCELAR</button></div>
   <div id="top"><img id="meImg" alt=""><span id="meL"></span><span id="scT"></span></div>
   <div id="jbase" class="hidden"><div id="jknob"></div></div>
   <div id="jhint">arraste pra mover</div>
@@ -132,14 +147,14 @@ async function go(){
   $('lobSt').textContent='Procurando a TV…';show('lobby');
 }
 $('bGo').onclick=go;$('codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')go();});
-function leave(msg){try{net&&net.leave();}catch(e){}net=null;cx=null;resetBtns();show('join');$('joinSt').textContent=msg||'Digite o código da TV pra entrar de novo.';}
+function leave(msg){try{net&&net.leave();}catch(e){}net=null;cx=null;resetBtns();domUI(null);show('join');$('joinSt').textContent=msg||'Digite o código da TV pra entrar de novo.';}
 $('bOut').onclick=()=>leave();
 let quitArm=0;$('quit').onclick=()=>{const n=Date.now();if(n-quitArm>2000){quitArm=n;toast('Toque de novo pra sair');return;}leave();};
 function setTeam(t){myTeam=t;if(net)net.presence({t});paintTeams();}
 
 // ---------- joystick ----------
 const joy={id:null,ox:0,oy:0,jx:0,jy:0};
-$('play').addEventListener('pointerdown',e=>{if(e.target.closest('.abtn')||joy.id!==null||e.clientX>innerWidth*.55)return;
+$('play').addEventListener('pointerdown',e=>{if(domOn||e.target.closest('.abtn')||joy.id!==null||e.clientX>innerWidth*.55)return;
   joy.id=e.pointerId;joy.ox=e.clientX;joy.oy=e.clientY;joy.jx=joy.jy=0;
   const b=$('jbase');b.style.left=joy.ox+'px';b.style.top=joy.oy+'px';b.classList.remove('hidden');$('jhint').classList.add('hidden');$('jknob').style.transform='translate(-50%,-50%)';});
 window.addEventListener('pointermove',e=>{if(e.pointerId!==joy.id)return;let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;const m=Math.hypot(dx,dy),R=55;
@@ -192,7 +207,7 @@ window.addEventListener('keyup',e=>{keys[e.code]=0;const i=KB.indexOf(e.code);if
 function packIn(){let jx=joy.jx,jy=joy.jy;
   const kx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),ky=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);
   if(kx||ky){const m=Math.hypot(kx,ky);jx=kx/m;jy=ky/m;}
-  return {j:[Math.round(jx*100),Math.round(jy*100)],b:bst.map(s=>[s.p,s.r,s.ms,s.aa,s.ra])};}
+  return {j:[Math.round(jx*100),Math.round(jy*100)],b:bst.map(s=>[s.p,s.r,s.ms,s.aa,s.ra]),d:domD};}
 let lastSig='',lastT=0;
 function sendNow(){if(!net)return;const c=packIn(),sig=JSON.stringify(c);lastSig=sig;lastT=performance.now();net.presence({c});}
 
@@ -232,10 +247,33 @@ function onCx(){
   const me=cx.pl&&cx.pl[net.me];
   $('meL').textContent=me?me.l:'👀';$('meL').style.color=me&&me.c?(me.c==='#151515'?'#fff':me.c):'#fff';
   $('meImg').classList.toggle('hidden',!(me&&me.img));if(me&&me.img)$('meImg').src=me.img;
+  domUI(cx.dom&&me&&me.dom?me.dom:null);
   $('scT').textContent=cx.sc||'';$('msg').textContent=me?'OLHE A TELA 📺':'ASSISTINDO — escolha um time na sala';
   if(cx.ph==='lobby'){$('lobSt').textContent=cx.hint||'Aguardando a TV começar…';paintTeams();show('lobby');}
   else{show('play');$('endov').classList.toggle('hidden',cx.ph!=='end');$('endS').textContent=cx.sc||'';}
 }
+// ---------- dominó: pedras no celular ----------
+let domOn=false,domD=[0,-1,0],domSig='',domPick=null;
+const PIPS={0:[],1:[[1,1]],2:[[0,0],[2,2]],3:[[0,0],[1,1],[2,2]],4:[[0,0],[2,0],[0,2],[2,2]],5:[[0,0],[2,0],[1,1],[0,2],[2,2]],6:[[0,0],[1,0],[2,0],[0,2],[1,2],[2,2]]};
+const PIPC=['#23202a','#d6303a','#1f6fd1','#1f9a4a','#c46a10','#8a3fc0','#23202a'];
+function domFace(c,t,b){c.width=13;c.height=26;const x=c.getContext('2d'),P=(a,y,w,h,col)=>{x.fillStyle=col;x.fillRect(a,y,w,h);};
+  P(0,1,13,24,'#3a2a20');P(1,0,11,26,'#3a2a20');P(1,1,11,24,'#f3ead2');P(1,1,1,24,'#fffaf0');P(11,1,1,24,'#cdbf9e');P(2,13,9,1,'#8a7a62');
+  [t,b].forEach((v,h)=>{const oy=h?14:2;PIPS[v].forEach(([i,j])=>P(2+j*3,oy+1+i*3,2,2,PIPC[v]));});}
+function domSend(id,side){domD=[domD[0]+1,id,side];$('domSide').classList.add('hidden');domPick=null;buzz(40);sendNow();}
+function domUI(d){domOn=!!d;$('dom').classList.toggle('hidden',!d);$('msg').classList.toggle('hidden',!!d);$('jhint').classList.toggle('hidden',!!d);
+  if(!d){$('domSide').classList.add('hidden');domSig='';return;}
+  const sig=JSON.stringify(d);if(sig===domSig)return;domSig=sig;
+  $('domW').textContent=d.w+(d.my&&d.tl?' ('+d.tl+'s)':'');$('domW').classList.toggle('my',!!d.my);
+  $('domE').textContent=d.e&&d.e[0]>=0?'Pontas da mesa: '+d.e[0]+' e '+d.e[1]:(d.my?'Mesa vazia: você abre o jogo':'');
+  if(!d.my)$('domSide').classList.add('hidden');
+  const box=$('domHand');box.textContent='';
+  d.h.forEach(([id,a,b,m])=>{const c=document.createElement('canvas');domFace(c,a,b);c.classList.toggle('ok',!!(d.my&&m));c.classList.toggle('no',!!(d.my&&!m));
+    c.onclick=()=>{if(!d.my){toast('Espera sua vez');return;}if(!m){buzz(80);toast('Essa não encaixa');return;}
+      if(m===3&&d.e[0]!==d.e[1]){domPick=id;$('dsL').textContent='← '+d.e[0];$('dsR').textContent=d.e[1]+' →';$('domSide').classList.remove('hidden');return;}
+      domSend(id,m===3?1:m&1?1:m&2?2:0);};
+    box.appendChild(c);});}
+$('dsL').onclick=()=>{if(domPick!=null)domSend(domPick,1);};$('dsR').onclick=()=>{if(domPick!=null)domSend(domPick,2);};
+$('dsX').onclick=()=>{domPick=null;$('domSide').classList.add('hidden');};
 requestAnimationFrame(tick);
 if($('codeIn').value.length===4&&$('nickIn').value)$('bGo').focus();
 </script>

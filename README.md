@@ -35,6 +35,9 @@ O APK é gerado automaticamente pelo GitHub Actions a cada push (`android-build/
 ### Corrida de Canoa (Modo TV)
 No Modo TV escolha 🛶 CANOA. Dois por canoa: o primeiro rema na esquerda e o segundo na direita, cada um no seu botão REMAR (remar alternado com o parceiro rende muito mais), desvia de troncos, pedras e redemoinhos com o joystick e usa FORÇA! pra dar um arranque. Correnteza (setas) acelera. Quem ficar pra trás é puxado pela correnteza. Sempre 4 canoas (8 remadores); vagas viram bots.
 
+### Dominó (Modo TV)
+Na tela inicial escolha DOMINÓ. Quatro jogadores em duplas (1º e 3º contra 2º e 4º). Cada celular mostra as pedras do jogador: na sua vez, toque numa pedra que encaixa (e escolha a ponta, se servir nas duas). A mão bate a pedra na mesa da TV. Quem não tem pedra passa sozinho. Bateu ou trancou, a dupla faz o ponto; ganha quem fizer 3 rodadas. Vagas viram bots. Pedras e mão em pixel art desenhadas no próprio jogo.
+
 
 ### Créditos de arte
 Sprites pixel art do Pega Caranguejo: [Kenney](https://kenney.nl) — Tiny Town e Tiny Dungeon (CC0).
