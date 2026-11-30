@@ -164,6 +164,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:13px;font-weight:700;back
   <div class="card">
     <h1>RACHÃO<span>FUTSAL</span></h1>
     <div class="code">CONTROLE<b id="padCode">----</b></div>
+    <input id="padCodeIn" class="hidden" maxlength="4" placeholder="CÓDIGO DA TV" autocomplete="off" style="text-transform:uppercase;text-align:center;letter-spacing:6px;font-weight:900">
     <input id="padNick" maxlength="12" placeholder="Seu apelido" autocomplete="off">
     <button id="bPadGo" class="big">🎮 ENTRAR COMO CONTROLE</button>
     <p class="help">O jogo aparece na tela do notebook/TV. Aqui fica só o controle.</p>
@@ -300,9 +301,8 @@ function kickDown(){if(!ctl.charge){ctl.charge=performance.now();let a=curDir();
 function kickUp(){if(!ctl.charge)return;ctl.kp=clamp((performance.now()-ctl.charge)/750,0,1);
   const a=ctl.aim,b=curDir();ctl.ka=a?Math.atan2(a[1],a[0]):null;ctl.kc=a&&b?clamp((a[0]*b[1]-a[1]*b[0])*1.3,-1,1):0;if(Math.abs(ctl.kc)<.25)ctl.kc=0;ctl.k++;ctl.charge=0;$('bKick').classList.remove('on');}
 function passDo(){ctl.p++;buzz(15);}
-function holdDo(){const now=performance.now();if(now-ctl.holdAt<HOLD_CD*1000)return;
-  const v=lastView;if(!v||v.me<0)return;const p=v.ps[v.me];if(!p||Math.hypot(p.x-v.b.x,p.y-v.b.y)>R+BR+16)return;
-  ctl.holdAt=now;ctl.h++;buzz(25);}
+function holdDo(){const now=performance.now();if(now-ctl.holdAt<HOLD_CD*1000||now-(ctl.hPress||0)<300)return;
+  ctl.hPress=now;ctl.h++;buzz(25);}
 function dashDo(){const now=performance.now();if(now-ctl.dashAt<DASH_CD*1000)return;ctl.dashAt=now;ctl.d++;buzz(25);}
 $('bKick').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();kickDown();try{$('bKick').setPointerCapture(e.pointerId);}catch(_){}});
 $('bKick').addEventListener('pointerup',e=>{e.stopPropagation();kickUp();});
@@ -449,7 +449,8 @@ function step(s,dt,inputs){
       if(m>.15){p.fx=mx/m;p.fy=my/m;}
       if(p.lk==null)p.lk=inp.k;if(p.lpq==null)p.lpq=inp.p;if(p.lpd==null)p.lpd=inp.d|0;
       if(p.lph==null)p.lph=inp.h|0;
-      if((inp.h|0)!==p.lph){p.lph=inp.h|0;if(p.holdCd<=0&&Math.hypot(p.x-b.x,p.y-b.y)<R+BR+22){s.holder=idx;s.holdT=HOLD_T;p.holdCd=HOLD_CD-.1;}}
+      if((inp.h|0)!==p.lph){p.lph=inp.h|0;p.hq=.4;}
+      if(p.hq>0){p.hq-=dt;if(p.holdCd<=0&&s.holder!==idx&&Math.hypot(p.x-b.x,p.y-b.y)<R+BR+28){s.holder=idx;s.holdT=HOLD_T;p.holdCd=HOLD_CD-.1;p.hq=0;}}
       if((inp.d|0)!==p.lpd){p.lpd=inp.d|0;if(p.dashCd<=0){p.dashT=.18;p.dashCd=DASH_CD-.1;}}
       if(inp.k!==p.lk){p.lk=inp.k;p.pend=.25;p.pk='k';p.pp=inp.kp;p.pa=inp.ka;p.pc=inp.kc;}
       if(inp.p!==p.lpq){p.lpq=inp.p;p.pend=.25;p.pk='p';}
@@ -528,6 +529,7 @@ function render(view,dt){
   if(goalBanner){goalBanner.t-=dt;if(goalBanner.t<=0)goalBanner=null;}
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#0f2a1a';ctx.fillRect(0,0,SW,SH);
   if(!view)return;
+  if(padMode){ctrlUI(view);return;}
   ctx.setTransform(M[0]*DPR,M[1]*DPR,M[2]*DPR,M[3]*DPR,M[4]*DPR,M[5]*DPR);
   drawCourt();
   const nums=NUMS[view.n]||NUMS[2],t=performance.now()/1000;
@@ -570,9 +572,13 @@ function render(view,dt){
     if(goalBanner&&goalBanner.name){ctx.font='800 18px Inter';ctx.fillStyle='#FFD43B';ctx.fillText(goalBanner.name,SW/2,y+Math.min(SW,SH)*.1+26);}
   }
   drawFx(view,dt);
+  ctrlUI(view);
+}
+function ctrlUI(view){
   // barra de força
   const pw=$('pow').firstElementChild;
   lastView=view;
+  const isH=view.me>=0&&view.hd===view.me;if(isH&&!ctl.wasH)ctl.holdAt=performance.now();ctl.wasH=isH;
   const hc=clamp((performance.now()-ctl.holdAt)/(HOLD_CD*1000),0,1),hb=$('bHold');hb.style.setProperty('--cd',hc);hb.classList.toggle('cool',hc<1);
   const cd=clamp((performance.now()-ctl.dashAt)/(DASH_CD*1000),0,1),db=$('bDash');
   db.style.setProperty('--cd',cd);db.classList.toggle('cool',cd<1);
@@ -630,7 +636,7 @@ $('bAgain').onclick=()=>{
 function setNet(ok){$('netst').textContent=ok?'pronto':'indisponível aqui';$('bHost').disabled=!ok;$('bJoin').disabled=!ok;
   if(!ok)$('netst').title='Abra o link do jogo logado no Claude';}
 const LAN_PORT=41234;
-function lanPlugin(){const C=window.Capacitor;if(!C||typeof C.nativePromise!=='function'||!window.androidBridge)return null;
+function lanPlugin(){return null;const C=window.Capacitor;if(!C||typeof C.nativePromise!=='function'||!window.androidBridge)return null;
   const call=m=>o=>C.nativePromise('LanServer',m,o||{});
   return {start:call('start'),send:call('send'),broadcast:call('broadcast'),close:call('close'),stop:call('stop'),ips:call('ips'),
     addListener:async(ev,fn)=>C.addListener('LanServer',ev,d=>fn(d||{}))};}
@@ -730,10 +736,11 @@ function initPeer(){
   c.use('room').then(r=>{room=r;setNet(!!r);}).catch(()=>setNet(false));
 })();
 const padParam=(()=>{try{return (new URLSearchParams(location.search).get('c')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4);}catch(e){return'';}})();
-function padBoot(){if(padParam.length!==4||mode!=='menu')return;padMode=true;$('padCode').textContent=padParam;
+const padApp=(()=>{try{return !!window.androidBridge||new URLSearchParams(location.search).has('pad');}catch(e){return false;}})();
+function padBoot(){if((padParam.length!==4&&!padApp)||mode!=='menu')return;padMode=true;$('padCode').textContent=padParam||'';$('padCode').classList.toggle('hidden',!padParam);$('padCodeIn').classList.toggle('hidden',!!padParam);$('bPadOut').classList.toggle('hidden',padApp);
   try{$('padNick').value=localStorage.getItem('rf_nick')||'';}catch(e){}show('padj');}
-$('bPadGo').onclick=()=>{if(!room)return toast('Sem conexão');$('nick').value=$('padNick').value;$('codeIn').value=padParam;padMode=true;
-  try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{});}catch(e){}joinRoom();};
+$('bPadGo').onclick=()=>{if(!room)return toast('Sem conexão com a internet');const pc=padParam||($('padCodeIn').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(pc.length!==4)return toast('Digite o código de 4 letras da TV');try{localStorage.setItem('rf_nick',$('padNick').value);}catch(e){}$('nick').value=$('padNick').value;$('codeIn').value=pc;padMode=true;
+  try{const lk=()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{});}catch(e){}};if(document.documentElement.requestFullscreen&&!window.androidBridge)document.documentElement.requestFullscreen({navigationUI:'hide'}).then(lk).catch(()=>{});}catch(e){}joinRoom();};
 $('bPadOut').onclick=()=>{padMode=false;history.replaceState(null,'',location.pathname);toMenu();};
 function genCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<4;i++)s+=A[Math.floor(Math.random()*A.length)];return s;}
 function getMyPeer(){if(!net)return null;const p=net.peers().find(x=>x.sameTab);return p?p.peer:myPeer;}
@@ -1003,7 +1010,7 @@ function loop(now){
   }
   const want=!!view&&view.ph!==3;if(want!==ambOn){ambOn=want;setAmb(want);}
   if(padMode&&!view)$('padinfo').classList.add('hidden');
-  render(padMode?null:view,dt);
+  render(view,dt);
   requestAnimationFrame(loop);
 }
 function simView(s,nameOf){return{n:s.n,ph:s.ph,gT:s.gTeam,hd:s.holder,hT:s.holdT,b:s.ball,ps:s.ps,me:mySlot,names:s.ps.map((p,i)=>nameOf(i))};}

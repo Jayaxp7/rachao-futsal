@@ -19,10 +19,10 @@ Controles: joystick no lado esquerdo da tela. No PC: WASD/setas, Espaço chuta, 
 
 As salas online normais (CRIAR SALA / ENTRAR) também funcionam pelo link, cada um jogando no próprio celular.
 
-## Android (APK)
+## Android (APK) — Rachão Controle
 
 Baixe em **Releases → rachao-futsal.apk** e instale no celular (permita "instalar apps desconhecidos").
 
-No APK o online é por **rede local**, sem internet: todos no mesmo Wi‑Fi ou no hotspot de um dos celulares. Um cria a sala, os outros tocam em ENTRAR e digitam o código (ou o IP mostrado na sala).
+O app é só o **controle** (na horizontal): no notebook abra o jogo e toque em **MODO TV**; no app digite o apelido e o código que aparece na tela.
 
 O APK é gerado automaticamente pelo GitHub Actions a cada push (`android-build/`).
