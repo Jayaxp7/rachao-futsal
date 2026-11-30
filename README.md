@@ -47,6 +47,9 @@ Na tela inicial escolha TORRE. Tela dividida: cada um constrói o seu prédio (a
 ### Taco (Modo TV)
 Na tela inicial escolha TACO (bets de rua). Duplas (1º e 3º contra 2º e 4º, vagas viram bots). Quem arremessa segura AÇÃO pra dar força e solta, mirando com o joystick: derrubou a casinha, troca. Quem rebate aperta AÇÃO na hora certa (o joystick mira a tacada) e depois CORRER: a dupla cruza os tacos e cada cruzada vale 1. No campo, pegue a bola e derrube a casinha de quem estiver fora da base: QUEIMOU, troca. Ganha quem fizer 10 (ou quem tiver mais em 5 minutos).
 
+### Queimada (Modo TV)
+Na tela inicial escolha QUEIMADA. Dois times (1º, 3º, 5º… contra 2º, 4º, 6º…), até 8, vagas viram bots. Com a bola: segura AÇÃO e solta pra arremessar (o joystick mira; sem mirar, vai no adversário mais perto). Sem bola: AÇÃO tenta pegar no ar e PULAR desvia. Queimado vai pro cemitério atrás do time rival e volta se queimar alguém de lá. Time sem ninguém na quadra perde a rodada; melhor de 3.
+
 
 ### Créditos de arte
 Sprites pixel art do Pega Caranguejo: [Kenney](https://kenney.nl) — Tiny Town e Tiny Dungeon (CC0).

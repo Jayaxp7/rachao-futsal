@@ -100,6 +100,10 @@ button{font-family:Inter;cursor:pointer}
 .g-taco .cas{position:absolute;width:20px;height:30px;background:linear-gradient(90deg,transparent 0 2px,#6a4020 2px 6px,transparent 6px 8px,#8a5a2a 8px 12px,transparent 12px 14px,#6a4020 14px 18px,transparent 18px);border-top:4px solid #a06a30}
 .g-taco .bl{position:absolute;width:10px;height:10px;background:linear-gradient(#fff 0 40%,#d6303a 40% 60%,#fff 60%);animation:tball 1.4s linear infinite}
 @keyframes tball{0%{transform:translate(0,0)}50%{transform:translate(-90px,-26px)}100%{transform:translate(-180px,0)}}
+.g-qm .scene{background:linear-gradient(#c4643f 0 22%,#2f7a8a 22% 26%,#3a8c9c 26% 92%,#2f7a8a 92%)}
+.g-qm .ln{position:absolute;top:34px;bottom:12px;width:4px;background:#fff;right:190px}
+.g-qm .bq{position:absolute;width:14px;height:14px;border-radius:3px;background:#d6303a;box-shadow:inset -3px -3px 0 #a01c26,inset 3px 3px 0 #ff8a8a;animation:qball 1.1s ease-in-out infinite alternate}
+@keyframes qball{from{transform:translate(0,0)}50%{transform:translate(-60px,-22px)}to{transform:translate(-120px,0)}}
 .g-can .boat{animation:bob 1.4s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translateY(0) rotate(90deg)}50%{transform:translateY(-4px) rotate(90deg)}}
 .ghost{padding:11px;border:2px solid rgba(255,255,255,.25);border-radius:12px;background:transparent;color:#fff;font-weight:800}
@@ -221,6 +225,11 @@ table.tb{width:100%;border-collapse:collapse;font-size:13px;font-weight:700;back
         <i class="sp" style="background-position:-448px -128px;right:112px;top:58px"></i>
         <i class="bl" style="right:150px;top:86px"></i></div>
         <div class="txt"><b>TACO</b><span class="tag">📺 Modo TV · duplas</span></div><span class="go">JOGAR ▶</span></button>
+      <button class="gcard g-qm" data-g="7"><div class="scene"><i class="ln"></i>
+        <i class="sp" style="background-position:-64px -128px;right:250px;top:62px"></i>
+        <i class="sp" style="background-position:-448px -128px;right:80px;top:62px;transform:scaleX(-1)"></i>
+        <i class="bq" style="right:130px;top:84px"></i></div>
+        <div class="txt"><b>QUEIMADA</b><span class="tag">📺 Modo TV · até 8</span></div><span class="go">JOGAR ▶</span></button>
     </div>
     <p class="help">Nos jogos de Modo TV o notebook vira a tela e cada celular vira controle.</p>
   </div>
@@ -1152,7 +1161,10 @@ const MINI={1:{mod:()=>Crab,gm:'crab',title:'🦀 Pega Caranguejo',ico:'🦀',hi
     win:(w,n)=>'🏗️ '+n+' VENCEU',sub:w=>(w?w.h:0)+' andares',line:p=>p.h+' andares'},
   6:{mod:()=>Taco,gm:'taco',title:'🏏 Taco',ico:'🏏',hint:'Aguardando a TV começar… Rebatendo: AÇÃO na hora certa e CORRER pra cruzar os tacos. Arremessando: segura AÇÃO e solta pra derrubar a casinha!',room:'Duplas: 1º e 3º (amarela) contra 2º e 4º (azul). Vagas viram bots. Quem fizer 10 cruzadas ganha.',fill:()=>4,max:4,
     lobby:ps=>[0,1].map(t=>({t:(t?'🔵 ':'🟡 ')+ps[t].name+' + '+ps[t+2].name,bot:ps[t].bot&&ps[t+2].bot})),
-    win:(w,n)=>w&&w.score>0?'🏏 '+n+' E '+String(w.mate).toUpperCase()+' VENCERAM':'EMPATE',sub:w=>(w?w.score:0)+' pontos',line:p=>'dupla com '+p.mate+' · '+p.score+' pts'}};
+    win:(w,n)=>w&&w.score>0?'🏏 '+n+' E '+String(w.mate).toUpperCase()+' VENCERAM':'EMPATE',sub:w=>(w?w.score:0)+' pontos',line:p=>'dupla com '+p.mate+' · '+p.score+' pts'},
+  7:{mod:()=>Queimada,gm:'queimada',title:'🔴 Queimada',ico:'🔴',hint:'Aguardando a TV começar… Com a bola: segura AÇÃO e solta pra queimar. Sem bola: AÇÃO pega no ar e PULAR desvia. Do cemitério, queime alguém pra voltar!',room:'Dois times na ordem que entraram (1º, 3º, 5º… amarelo; 2º, 4º… azul), até 8. Vagas viram bots. Melhor de 3 rodadas.',fill:n=>Math.max(4,n+n%2),max:8,
+    lobby:ps=>[0,1].map(t=>{const m=ps.filter((p,i)=>i%2===t);return{t:(t?'🔵 ':'🟡 ')+m.map(p=>p.name).join(' + '),bot:m.every(p=>p.bot)};}),
+    win:(w,n)=>w&&w.score>0?'🔴 TIME '+w.tn+' VENCEU':'EMPATE',sub:w=>(w?w.score:0)+' rodadas',line:p=>'time '+p.tn.toLowerCase()+' · '+p.score+' rodadas'}};
 const MG=()=>MINI[curGame].mod();
 function crabPlayers(){return net.peers().filter(p=>!(p.presence&&p.presence.h===1)).map(p=>({id:p.peer,name:String(p.presence.n||'Jogador').slice(0,12)}));}
 function gameSelUI(){const tv=tvMode&&mode==='host',cr=tv&&curGame>0;$('gameSel').classList.add('hidden');
@@ -1243,6 +1255,7 @@ resize();requestAnimationFrame(loop);
 <script src="jogos/stop.js"></script>
 <script src="jogos/torre.js"></script>
 <script src="jogos/taco.js"></script>
+<script src="jogos/queimada.js"></script>
 <script src="jogos/canoa.js"></script>
 <script>
 document.querySelectorAll('.g-stop canvas').forEach(c=>{c.width=c.height=46;Stop.letterTile(c.getContext('2d'),c.dataset.l,23,23,44);});
