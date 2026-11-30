@@ -52,13 +52,36 @@ button{font-family:Inter;cursor:pointer}
 .big:active{transform:translateY(3px);box-shadow:0 2px 0 #b4501a}
 .big.alt{background:#7FE3FF;box-shadow:0 5px 0 #1f6c8c;color:#06243a}
 .big:disabled{opacity:.4}
-.gcards{display:flex;flex-direction:column;gap:12px}
-.gcard{display:flex;align-items:center;gap:14px;text-align:left;padding:14px 16px;border-radius:18px;border:2px solid rgba(255,255,255,.18);background:rgba(0,0,0,.28);color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.3);cursor:pointer}
-.gcard:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.3)}
-.gcard .ic{font-size:44px;line-height:1;flex:none;width:56px;text-align:center}
-.gcard b{display:block;font:20px Bungee,sans-serif;color:#FFD43B}
-.gcard small{display:block;font-size:13px;opacity:.85;margin-top:3px;line-height:1.3}
-.gcard.f{background:linear-gradient(135deg,#FFD43B,#ffb627);border-color:#FFD43B;color:#2a1a00;box-shadow:0 5px 0 #b4501a}.gcard.f b{color:#2a1a00}
+@font-face{font-family:Bungee;font-display:swap;src:url(fonts/bungee-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:Bungee;font-display:swap;src:url(fonts/bungee-latin-ext.woff2) format('woff2');unicode-range:U+0100-024F,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20CF,U+2C60-2C7F,U+A720-A7FF}
+#home .card{gap:14px}
+#home h1{font-size:54px}#home h1 span{font-size:26px;letter-spacing:6px;margin-top:4px}
+.hsub{text-align:center;font:13px Bungee,sans-serif;color:#b9e6c6;letter-spacing:2px;margin-top:-4px}
+.gcards{display:flex;flex-direction:column;gap:16px}
+.gcard{position:relative;height:150px;border-radius:20px;border:3px solid rgba(0,0,0,.35);overflow:hidden;cursor:pointer;padding:0;text-align:left;color:#fff;box-shadow:0 6px 0 rgba(0,0,0,.35);transition:transform .08s}
+.gcard:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.gcard .scene{position:absolute;inset:0}
+.gcard .txt{position:absolute;left:14px;top:12px;right:14px;z-index:2}
+.gcard b{display:block;font:24px/1 Bungee,sans-serif;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.55),0 0 10px rgba(0,0,0,.35)}
+.gcard .tag{display:inline-block;margin-top:7px;padding:3px 8px;border-radius:8px;background:rgba(0,0,0,.45);font-size:11px;font-weight:800;letter-spacing:.5px}
+.gcard .go{position:absolute;right:12px;bottom:12px;z-index:2;padding:7px 12px;border-radius:11px;background:#FFD43B;color:#2a1a00;font:13px Bungee,sans-serif;box-shadow:0 3px 0 #b4501a}
+.sp{position:absolute;background:url(jogos/sprites/caranguejo-atlas.png) no-repeat;background-size:640px 448px;image-rendering:pixelated;width:64px;height:64px;filter:drop-shadow(0 3px 0 rgba(0,0,0,.3))}
+.g-fut .scene{background:repeating-linear-gradient(90deg,#2f9a4f 0 34px,#2a8b47 34px 68px)}
+.g-fut .scene::before{content:'';position:absolute;top:-30px;bottom:-30px;left:76%;width:3px;background:rgba(255,255,255,.75)}
+.g-fut .scene::after{content:'';position:absolute;left:calc(76% - 44px);top:24px;width:88px;height:88px;border:3px solid rgba(255,255,255,.75);border-radius:50%}
+.g-fut .ball{position:absolute;left:calc(76% - 26px);top:40px;font-size:52px;line-height:1;filter:drop-shadow(0 4px 0 rgba(0,0,0,.3));animation:roll 3s ease-in-out infinite}
+@keyframes roll{0%,100%{transform:translateX(-6px) rotate(-20deg)}50%{transform:translateX(6px) rotate(20deg)}}
+.g-fut .goal{position:absolute;left:-6px;top:30px;width:34px;height:78px;border:4px solid #fff;border-left:0;border-radius:0 6px 6px 0;opacity:.0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.25) 0 2px,transparent 2px 9px)}
+.g-crab .scene{background:radial-gradient(circle at 20% 70%,#7a5230 0 5px,transparent 6px),radial-gradient(circle at 48% 85%,#7a5230 0 4px,transparent 5px),radial-gradient(circle at 35% 30%,rgba(0,0,0,.12) 0 3px,transparent 4px),repeating-linear-gradient(0deg,#a8794a 0 8px,#a07245 8px 16px)}
+.g-crab .tide{position:absolute;right:0;top:0;bottom:0;width:78px;background:repeating-linear-gradient(0deg,#3aa0d8 0 12px,#4fb3e6 12px 24px);box-shadow:-8px 0 0 #8fd3f5,-14px 0 0 rgba(143,211,245,.45);animation:tide 2.4s ease-in-out infinite}
+@keyframes tide{0%,100%{width:70px}50%{width:92px}}
+.g-crab .cr{animation:scut 1.6s steps(2) infinite}
+@keyframes scut{0%,100%{transform:translateX(0)}50%{transform:translateX(-10px)}}
+.g-can .scene{background:linear-gradient(#4f9e3d 0 16px,#3a7f2e 16px 22px,#2f86c6 22px,#2a78b5 calc(100% - 22px),#3a7f2e calc(100% - 22px) calc(100% - 16px),#4f9e3d calc(100% - 16px))}
+.g-can .wv{position:absolute;height:4px;width:30px;background:#7fc6ef;border-radius:2px;animation:flow 2.2s linear infinite}
+@keyframes flow{from{transform:translateX(40px)}to{transform:translateX(-60px);opacity:0}}
+.g-can .boat{animation:bob 1.4s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(90deg)}50%{transform:translateY(-4px) rotate(90deg)}}
 .ghost{padding:11px;border:2px solid rgba(255,255,255,.25);border-radius:12px;background:transparent;color:#fff;font-weight:800}
 .seg{display:flex;gap:8px}
 .seg button{flex:1;padding:11px;border-radius:12px;border:2px solid rgba(255,255,255,.2);background:rgba(0,0,0,.25);color:#fff;font:15px Bungee,sans-serif}
@@ -139,11 +162,22 @@ table.tb{width:100%;border-collapse:collapse;font-size:13px;font-weight:700;back
 <div id="home" class="screen">
   <div class="card">
     <h1>RACHÃO<span>JOGOS</span></h1>
-    <div class="plabel">ESCOLHA O JOGO</div>
+    <div class="hsub">ESCOLHA O JOGO</div>
     <div class="gcards">
-      <button class="gcard f" data-g="0"><span class="ic">⚽</span><span><b>FUTSAL</b><small>Treino contra bots, campeonato, online e Modo TV</small></span></button>
-      <button class="gcard" data-g="1"><span class="ic">🦀</span><span><b>PEGA CARANGUEJO</b><small>Modo TV · cata caranguejo no mangue antes da maré subir</small></span></button>
-      <button class="gcard" data-g="2"><span class="ic">🛶</span><span><b>CORRIDA DE CANOA</b><small>Modo TV · dois por canoa, um rema de cada lado</small></span></button>
+      <button class="gcard g-fut" data-g="0"><div class="scene"><div class="goal"></div><div class="ball">⚽</div></div>
+        <div class="txt"><b>FUTSAL</b><span class="tag">🤖 bots · 🏆 copa · 🌐 online</span></div><span class="go">JOGAR ▶</span></button>
+      <button class="gcard g-crab" data-g="1"><div class="scene"><div class="tide"></div>
+        <i class="sp cr" style="background-size:480px 336px;width:48px;height:48px;background-position:0 -48px;left:24px;top:96px"></i>
+        <i class="sp cr" style="background-size:480px 336px;width:48px;height:48px;background-position:-48px -48px;left:92px;top:100px;animation-delay:-.5s"></i>
+        <i class="sp" style="background-size:480px 336px;width:48px;height:48px;background-position:-144px -96px;left:150px;top:92px"></i>
+        <i class="sp" style="background-size:480px 336px;width:48px;height:48px;background-position:-384px 0;left:192px;top:98px"></i></div>
+        <div class="txt"><b>PEGA<br>CARANGUEJO</b><span class="tag">📺 Modo TV · cada um pra si</span></div><span class="go">JOGAR ▶</span></button>
+      <button class="gcard g-can" data-g="2"><div class="scene">
+        <i class="wv" style="left:60%;top:40px"></i><i class="wv" style="left:80%;top:100px;animation-delay:-1s"></i><i class="wv" style="left:45%;top:112px;animation-delay:-1.6s"></i>
+        <i class="sp boat" style="background-position:0 -192px;width:160px;height:256px;left:calc(100% - 212px);top:-60px;transform:rotate(90deg);transform-origin:50% 50%;scale:.62"></i>
+        <i class="sp" style="background-position:0 -128px;left:calc(100% - 156px);top:34px"></i>
+        <i class="sp" style="background-position:-448px -128px;left:calc(100% - 96px);top:34px"></i></div>
+        <div class="txt"><b>CORRIDA<br>DE CANOA</b><span class="tag">📺 Modo TV · dois por canoa</span></div><span class="go">JOGAR ▶</span></button>
     </div>
     <p class="help">Nos jogos de Modo TV o notebook vira a tela e cada celular vira controle.</p>
   </div>
