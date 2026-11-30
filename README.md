@@ -53,6 +53,9 @@ Na tela inicial escolha QUEIMADA. Dois times (1º, 3º, 5º… contra 2º, 4º, 
 ### Bolinha de gude (Modo TV)
 Na tela inicial escolha GUDE. Até 4, um de cada vez (com 1 jogador entra 1 bot). Na sua vez, mire com o joystick, segure JOGAR pra dar força e solte. Bolinha que sair do triângulo é sua e você joga de novo (até 3 seguidas). Acertou a búlica de outro: MATOU, toma 1 bolinha dele. Acabou o triângulo, ganha quem tiver mais.
 
+### Pião (Modo TV)
+Na tela inicial escolha PIÃO. Até 4, vagas viram bots. Mire com o joystick, segure GIRAR pra enrolar a cordinha e solte pra lançar na roda. Rodando, o joystick inclina o pião e TRANCO dá uma investida (gasta um pouco de giro). Batida tira giro de quem apanha; parou de girar ou saiu da roda, perdeu. Último rodando ganha a rodada; quem fizer 3 é o rei do pião.
+
 
 ### Créditos de arte
 Sprites pixel art do Pega Caranguejo: [Kenney](https://kenney.nl) — Tiny Town e Tiny Dungeon (CC0).

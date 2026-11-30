@@ -110,6 +110,11 @@ button{font-family:Inter;cursor:pointer}
 .g-gude .mb{position:absolute;width:14px;height:14px;border-radius:50%;box-shadow:inset -3px -3px 0 rgba(0,0,0,.25),inset 3px 3px 0 rgba(255,255,255,.6);z-index:1}
 .g-gude .sh{width:18px;height:18px;background:#FFD43B;animation:gshot 2s ease-out infinite}
 @keyframes gshot{0%,20%{transform:translate(0,0)}60%,100%{transform:translate(-74px,-30px)}}
+.g-piao .scene{background:radial-gradient(ellipse 120px 52px at calc(100% - 170px) 92px,#bf8e5e 0 96%,#fff 97% 99%,transparent 100%),#c89868}
+.g-piao .pi{position:absolute;width:44px;height:30px;border-radius:50%;background:#c8884a;box-shadow:0 5px 0 #7a4a20;overflow:hidden;animation:pwob 2.4s ease-in-out infinite alternate}
+.g-piao .pi:after{content:'';position:absolute;inset:-7px 0;border-radius:50%;background:conic-gradient(#fff 0 25%,var(--c) 0 50%,#fff 0 75%,var(--c) 0);transform:scale(.82,.6);animation:pspin .3s linear infinite}
+@keyframes pspin{from{transform:scale(.82,.6) rotate(0)}to{transform:scale(.82,.6) rotate(360deg)}}
+@keyframes pwob{from{transform:translateX(0)}to{transform:translateX(-46px)}}
 .g-can .boat{animation:bob 1.4s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translateY(0) rotate(90deg)}50%{transform:translateY(-4px) rotate(90deg)}}
 .ghost{padding:11px;border:2px solid rgba(255,255,255,.25);border-radius:12px;background:transparent;color:#fff;font-weight:800}
@@ -241,6 +246,9 @@ table.tb{width:100%;border-collapse:collapse;font-size:13px;font-weight:700;back
         <i class="mb" style="right:136px;top:112px;background:#f5a623"></i><i class="mb" style="right:168px;top:112px;background:#9b59b6"></i><i class="mb" style="right:200px;top:112px;background:#1abc9c"></i>
         <i class="mb sh" style="right:110px;top:116px"></i></div>
         <div class="txt"><b>GUDE</b><span class="tag">📺 Modo TV · até 4</span></div><span class="go">JOGAR ▶</span></button>
+      <button class="gcard g-piao" data-g="9"><div class="scene">
+        <i class="pi" style="--c:#FFD43B;right:200px;top:74px"></i><i class="pi" style="--c:#4DA3FF;right:110px;top:84px;animation-direction:normal,alternate-reverse"></i></div>
+        <div class="txt"><b>PIÃO</b><span class="tag">📺 Modo TV · até 4</span></div><span class="go">JOGAR ▶</span></button>
     </div>
     <p class="help">Nos jogos de Modo TV o notebook vira a tela e cada celular vira controle.</p>
   </div>
@@ -1177,7 +1185,9 @@ const MINI={1:{mod:()=>Crab,gm:'crab',title:'🦀 Pega Caranguejo',ico:'🦀',hi
     lobby:ps=>[0,1].map(t=>{const m=ps.filter((p,i)=>i%2===t);return{t:(t?'🔵 ':'🟡 ')+m.map(p=>p.name).join(' + '),bot:m.every(p=>p.bot)};}),
     win:(w,n)=>w&&w.score>0?'🔴 TIME '+w.tn+' VENCEU':'EMPATE',sub:w=>(w?w.score:0)+' rodadas',line:p=>'time '+p.tn.toLowerCase()+' · '+p.score+' rodadas'},
   8:{mod:()=>Gude,gm:'gude',title:'🔮 Bolinha de gude',ico:'🔮',hint:'Aguardando a TV começar… Na sua vez: mira com o joystick, segura JOGAR e solta. Tirou bolinha do triângulo? Joga de novo!',room:'Cada um pra si, até 4, um de cada vez. Vagas viram bots até 2. Quem acertar a búlica do outro MATA e toma 1 bolinha.',fill:n=>Math.max(2,n),max:4,
-    win:(w,n)=>'🔮 '+n+' VENCEU',sub:w=>(w?w.score:0)+' bolinhas',line:p=>p.score+' bolinhas'}};
+    win:(w,n)=>'🔮 '+n+' VENCEU',sub:w=>(w?w.score:0)+' bolinhas',line:p=>p.score+' bolinhas'},
+  9:{mod:()=>Piao,gm:'piao',title:'🌀 Pião',ico:'🌀',hint:'Aguardando a TV começar… Mira com o joystick, segura GIRAR e solta pra lançar. Rodando: joystick inclina e TRANCO dá investida!',room:'Cada um com seu pião, até 4. Vagas viram bots. Último rodando ganha a rodada; quem fizer 3 é o rei do pião.',
+    win:(w,n)=>'🌀 '+n+' É O REI DO PIÃO',sub:w=>(w?w.score:0)+' rodadas',line:p=>p.score+' rodadas'}};
 const MG=()=>MINI[curGame].mod();
 function crabPlayers(){return net.peers().filter(p=>!(p.presence&&p.presence.h===1)).map(p=>({id:p.peer,name:String(p.presence.n||'Jogador').slice(0,12)}));}
 function gameSelUI(){const tv=tvMode&&mode==='host',cr=tv&&curGame>0;$('gameSel').classList.add('hidden');
@@ -1270,6 +1280,7 @@ resize();requestAnimationFrame(loop);
 <script src="jogos/taco.js"></script>
 <script src="jogos/queimada.js"></script>
 <script src="jogos/gude.js"></script>
+<script src="jogos/piao.js"></script>
 <script src="jogos/canoa.js"></script>
 <script>
 document.querySelectorAll('.g-stop canvas').forEach(c=>{c.width=c.height=46;Stop.letterTile(c.getContext('2d'),c.dataset.l,23,23,44);});
