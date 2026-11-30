@@ -1,0 +1,14 @@
+{
+ "pack": "tiny-dungeon",
+ "sheets": [
+  {
+   "file": "tilemap.png",
+   "tile": [
+    16,
+    16
+   ],
+   "cols": 12,
+   "rows": 11
+  }
+ ]
+}

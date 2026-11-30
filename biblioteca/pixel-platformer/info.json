@@ -1,0 +1,32 @@
+{
+ "pack": "pixel-platformer",
+ "sheets": [
+  {
+   "file": "tilemap-backgrounds.png",
+   "tile": [
+    24,
+    24
+   ],
+   "cols": 8,
+   "rows": 3
+  },
+  {
+   "file": "tilemap-characters.png",
+   "tile": [
+    24,
+    24
+   ],
+   "cols": 9,
+   "rows": 3
+  },
+  {
+   "file": "tilemap.png",
+   "tile": [
+    18,
+    18
+   ],
+   "cols": 20,
+   "rows": 9
+  }
+ ]
+}

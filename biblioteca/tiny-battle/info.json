@@ -1,0 +1,14 @@
+{
+ "pack": "tiny-battle",
+ "sheets": [
+  {
+   "file": "tilemap.png",
+   "tile": [
+    16,
+    16
+   ],
+   "cols": 18,
+   "rows": 11
+  }
+ ]
+}
