@@ -1034,7 +1034,8 @@ let cxSig='',cxAcc=0,curGame=0,crab=null;
 const CRAB_BOTS=['Bot Zé','Bot Tonho','Bot Dica','Bot Preta'];
 const MINI={1:{mod:()=>Crab,gm:'crab',title:'🦀 Pega Caranguejo',ico:'🦀',hint:'Aguardando a TV começar… Pegue caranguejos e leve pro BARCO antes da maré subir!',room:'Cada um cata caranguejo pra si. Vagas viram bots até 4 catadores.',
     win:(w,n)=>w&&w.score>0?'🦀 '+n+' VENCEU':'NINGUÉM PEGOU NADA',sub:w=>(w?w.score:0)+' pts',line:p=>p.score+' pts'},
-  2:{mod:()=>Canoa,gm:'canoa',title:'🛶 Corrida de Canoa',ico:'🛶',hint:'Aguardando a TV começar… Alterne REMA ESQ e REMA DIR pra remar e use o joystick pra desviar dos troncos!',room:'Cada um na sua canoa. Vagas viram bots até 4 remadores.',
+  2:{mod:()=>Canoa,gm:'canoa',title:'🛶 Corrida de Canoa',ico:'🛶',hint:'Aguardando a TV começar… Dois por canoa: um rema na esquerda e o outro na direita. Alternem os toques no REMAR e usem o joystick pra desviar!',room:'Dois por canoa (esquerda e direita), na ordem que entraram. Vagas viram bots.',fill:n=>Math.max(4,n+n%2),
+    lobby:(ps,bn)=>{const o=[];for(let i=0;i<ps.length;i+=2)o.push({t:'🛶 '+ps[i].name+' (esq) + '+(ps[i+1]?ps[i+1].name:'?')+' (dir)',bot:ps[i].bot&&(!ps[i+1]||ps[i+1].bot)});return o;},
     win:(w,n)=>'🛶 '+n+' VENCEU',sub:()=>'1º lugar',line:p=>(p.done?'chegou':Math.min(99,Math.round(p.x/Canoa.L*100))+'% do rio')}};
 const MG=()=>MINI[curGame].mod();
 function crabPlayers(){return net.peers().filter(p=>!(p.presence&&p.presence.h===1)).map(p=>({id:p.peer,name:String(p.presence.n||'Jogador').slice(0,12)}));}
@@ -1042,10 +1043,11 @@ function gameSelUI(){const tv=tvMode&&mode==='host',cr=tv&&curGame>0;$('gameSel'
   $('roomMode').classList.toggle('hidden',cr);document.querySelector('#room .teams').classList.toggle('hidden',cr);$('roomDiff').classList.toggle('hidden',cr);$('crabList').classList.toggle('hidden',!cr);
   $('roomHint').textContent=cr?MINI[curGame].room:'Vagas vazias viram bots.';$('crabList').dataset.sig='';cxSig='';lobbySig='';}
 segPick($('gameSel'),m=>{if(mode!=='host')return;curGame=m;gameSelUI();});
-function renderCrabLobby(){const ps=crabPlayers(),sig=ps.map(p=>p.id+p.name).join(',');const ul=$('crabList');if(ul.dataset.sig===sig)return;ul.dataset.sig=sig;ul.textContent='';
-  ps.forEach(p=>{const li=document.createElement('li');li.textContent=MINI[curGame].ico+' '+p.name;ul.appendChild(li);});
-  for(let i=ps.length;i<4;i++){const li=document.createElement('li');li.className='bot';li.textContent='🤖 '+CRAB_BOTS[i];ul.appendChild(li);}}
-function startCrab(){const ps=crabPlayers();for(let i=ps.length;i<4;i++)ps.push({id:'bot'+i,name:CRAB_BOTS[i],bot:true});
+function renderCrabLobby(){const ps=lobbyFill(),M=MINI[curGame],sig=curGame+ps.map(p=>p.id+p.name).join(',');const ul=$('crabList');if(ul.dataset.sig===sig)return;ul.dataset.sig=sig;ul.textContent='';
+  const items=M.lobby?M.lobby(ps):ps.map(p=>({t:(p.bot?'🤖 ':M.ico+' ')+p.name,bot:p.bot}));
+  items.forEach(it=>{const li=document.createElement('li');if(it.bot)li.className='bot';li.textContent=it.t;ul.appendChild(li);});}
+function lobbyFill(){const ps=crabPlayers(),M=MINI[curGame],n=M.fill?M.fill(ps.length):4;for(let i=ps.length;i<n;i++)ps.push({id:'bot'+i,name:CRAB_BOTS[i]||('Bot '+(i+1)),bot:true});return ps;}
+function startCrab(){const ps=lobbyFill();
   crab=MG().create(ps);S=null;hostLobby=false;fx=[];acc=0;show(null);gameUI(true);$('hud').classList.add('hidden');$('spec').classList.add('hidden');cxSig='';}
 function crabNames(){const o={};net.peers().forEach(p=>{if(p.presence&&p.presence.n)o[p.peer]=String(p.presence.n).slice(0,12);});return o;}
 function showCrabEnd(){const M=MINI[curGame],R=MG().rank(crab),nm=crabNames(),el=$('endStats');el.textContent='';el.classList.remove('hidden');

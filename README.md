@@ -33,7 +33,7 @@ O APK é gerado automaticamente pelo GitHub Actions a cada push (`android-build/
 
 
 ### Corrida de Canoa (Modo TV)
-No Modo TV escolha 🛶 CANOA. Cada um rema alternando REMA ESQ e REMA DIR (alternar rende muito mais), desvia de troncos, pedras e redemoinhos com o joystick e usa FORÇA! pra dar um arranque. Correnteza (setas) acelera. Quem ficar pra trás é puxado pela correnteza. Vagas viram bots até 4 canoas.
+No Modo TV escolha 🛶 CANOA. Dois por canoa: o primeiro rema na esquerda e o segundo na direita, cada um no seu botão REMAR (remar alternado com o parceiro rende muito mais), desvia de troncos, pedras e redemoinhos com o joystick e usa FORÇA! pra dar um arranque. Correnteza (setas) acelera. Quem ficar pra trás é puxado pela correnteza. Vagas viram bots até 4 canoas.
 
 ### Créditos de arte
 Sprites pixel art do Pega Caranguejo: [Kenney](https://kenney.nl) — Tiny Town e Tiny Dungeon (CC0).
