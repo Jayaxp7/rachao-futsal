@@ -1,0 +1,6 @@
+{
+  "appId": "com.jayaxp7.rachaofutsal",
+  "appName": "Rachão Futsal",
+  "webDir": "www",
+  "server": { "androidScheme": "http", "cleartext": true }
+}

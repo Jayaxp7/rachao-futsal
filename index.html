@@ -131,7 +131,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:13px;font-weight:700;back
     <button id="bCamp" class="big">🏆 CAMPEONATO</button>
     <div class="sep">ONLINE · <span id="netst">conectando…</span></div>
     <button id="bHost" class="big alt" disabled>CRIAR SALA</button>
-    <div class="row"><input id="codeIn" maxlength="4" placeholder="CÓDIGO" autocomplete="off"><button id="bJoin" disabled>ENTRAR</button></div>
+    <div class="row"><input id="codeIn" maxlength="15" placeholder="CÓDIGO" autocomplete="off"><button id="bJoin" disabled>ENTRAR</button></div>
     <p class="help">Joystick no lado esquerdo · segure <b>CHUTE</b> pra mais força · <b>PASSE</b> mira no companheiro mais à frente.<br>No PC: WASD/setas, Espaço chuta, J passa, Shift sprint, K segura.<br>Curva: comece o chute numa direção e puxe o joystick pro lado antes de soltar.</p>
   </div>
 </div>
@@ -139,7 +139,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:13px;font-weight:700;back
 <div id="room" class="screen hidden">
   <div class="card">
     <div class="code">SALA<b id="rcode">----</b></div>
-    <p class="help">Seus amigos abrem este mesmo link, tocam em ENTRAR e digitam o código.</p>
+    <p class="help" id="roomTip">Seus amigos abrem este mesmo link, tocam em ENTRAR e digitam o código.</p>
     <div class="seg" id="roomMode"><button data-m="2" class="on">2v2</button><button data-m="4">4v4</button></div>
     <div class="teams">
       <div class="team a"><h3 id="h0"></h3><div class="pick" id="rk0"></div><ul id="ta"></ul><button id="ja">Jogar aqui</button></div>
@@ -610,7 +610,59 @@ $('bAgain').onclick=()=>{
 // ---------- online ----------
 function setNet(ok){$('netst').textContent=ok?'pronto':'indisponível aqui';$('bHost').disabled=!ok;$('bJoin').disabled=!ok;
   if(!ok)$('netst').title='Abra o link do jogo logado no Claude';}
+const LAN_PORT=41234;
+function lanPlugin(){const C=window.Capacitor;if(!C||!(C.isNativePlatform?C.isNativePlatform():C.isNative))return null;
+  return (C.Plugins&&C.Plugins.LanServer)||(C.registerPlugin?C.registerPlugin('LanServer'):null);}
+function lanRoom(P){
+  const J=JSON.stringify;
+  async function ownIps(){try{return ((await P.ips()).ips||[]).filter(ip=>/^(10|172|192)\./.test(ip));}catch(e){return[];}}
+  return {lan:true,
+    async host(code){
+      const peers=new Map(),me={peer:'h',presence:{},sameTab:true};peers.set('h',me);
+      const send=(id,o)=>P.send({id,data:J(o)}).catch(()=>{}),bc=(o,ex)=>P.broadcast({data:J(o),except:ex||''}).catch(()=>{});
+      const subs=[await P.addListener('open',e=>{
+          const pc=String(e.path||'').replace(/[^A-Za-z0-9]/g,'').toUpperCase();if(pc&&pc!==code){P.close({id:e.id}).catch(()=>{});return;}
+          peers.set(e.id,{peer:e.id,presence:{},sameTab:false});
+          send(e.id,{me:e.id,all:[...peers.values()].map(p=>[p.peer,p.presence])});}),
+        await P.addListener('msg',e=>{const p=peers.get(e.id);if(!p)return;let m;try{m=JSON.parse(e.data);}catch(x){return;}
+          if(m&&m.p){Object.assign(p.presence,m.p);bc({u:e.id,p:m.p},e.id);}}),
+        await P.addListener('close',e=>{if(peers.delete(e.id))bc({x:e.id});})];
+      await P.start({port:LAN_PORT});
+      const ips=await ownIps();
+      return {ips,peers:()=>[...peers.values()],
+        presence(o){Object.assign(me.presence,o);bc({u:'h',p:o});return Promise.resolve();},
+        leave(){subs.forEach(x=>{try{x.remove();}catch(e){}});P.stop().catch(()=>{});}};
+    },
+    async connect(code,ipHint){
+      const peers=new Map();let me=null,ws=null;
+      function attach(w,first){ws=w;me={peer:first.me,presence:{},sameTab:true};
+        (first.all||[]).forEach(([id,pr])=>{if(id!==first.me)peers.set(id,{peer:id,presence:pr||{},sameTab:false});});peers.set(me.peer,me);
+        w.onmessage=ev=>{let m;try{m=JSON.parse(ev.data);}catch(x){return;}
+          if(m.u){let p=peers.get(m.u);if(!p){p={peer:m.u,presence:{},sameTab:false};peers.set(m.u,p);}Object.assign(p.presence,m.p||{});}
+          else if(m.x)peers.delete(m.x);};
+        w.onclose=()=>{[...peers.keys()].forEach(k=>{if(k!==me.peer)peers.delete(k);});};}
+      function tryIp(ip,ms){return new Promise(res=>{let w,done=false;const end=v=>{if(done)return;done=true;clearTimeout(t);if(!v){try{w.close();}catch(e){}}res(v);};
+        const t=setTimeout(()=>end(null),ms);
+        try{w=new WebSocket('ws://'+ip+':'+LAN_PORT+'/'+code);}catch(e){return end(null);}
+        w.onmessage=ev=>{let m;try{m=JSON.parse(ev.data);}catch(x){}if(m&&m.me)end({w,m});else end(null);};
+        w.onerror=w.onclose=()=>end(null);});}
+      let found=null;
+      if(ipHint)found=await tryIp(ipHint,4000);
+      else{const mine=await ownIps();const cand=[];
+        mine.forEach(ip=>{const b=ip.split('.').slice(0,3).join('.');[1,254].concat([...Array(254)].map((_,i)=>i+1)).forEach(n=>{const c=b+'.'+n;if(c!==ip&&!cand.includes(c))cand.push(c);});});
+        for(let i=0;i<cand.length&&!found;i+=48){const r=await Promise.all(cand.slice(i,i+48).map(ip=>tryIp(ip,1500)));
+          found=r.find(Boolean)||null;r.forEach(x=>{if(x&&x!==found)try{x.w.close();}catch(e){}});}}
+      if(!found){const e=new Error('nf');e.code='sala não encontrada';throw e;}
+      attach(found.w,found.m);
+      return {peers:()=>[...peers.values()],
+        presence(o){Object.assign(me.presence,o);try{if(ws.readyState===1)ws.send(J({p:o}));}catch(e){}return Promise.resolve();},
+        leave(){try{ws.onclose=null;ws.close();}catch(e){}}};
+    }};
+}
 (function initRoom(){
+  const P=lanPlugin();
+  if(P){room=lanRoom(P);setNet(true);$('netst').textContent='rede local (Wi‑Fi/hotspot)';
+    $('roomTip').textContent='Todos no mesmo Wi‑Fi ou hotspot. Seus amigos abrem o app, tocam em ENTRAR e digitam o código.';return;}
   const c=window.claude;
   if(!c||!c.use){setTimeout(()=>{const c2=window.claude;if(c2&&c2.use)c2.use('room').then(r=>{room=r;setNet(!!r);}).catch(()=>setNet(false));else setNet(false);},1500);return;}
   c.use('room').then(r=>{room=r;setNet(!!r);}).catch(()=>setNet(false));
@@ -621,21 +673,23 @@ function getMyPeer(){if(!net)return null;const p=net.peers().find(x=>x.sameTab);
 async function hostRoom(){
   if(!room)return toast('Online indisponível aqui');
   code=genCode();
-  try{net=await room.join('fut-'+code.toLowerCase());}catch(e){return toast('Não deu pra criar a sala ('+((e&&e.code)||'erro')+')');}
+  try{net=room.lan?await room.host(code):await room.join('fut-'+code.toLowerCase());}catch(e){return toast('Não deu pra criar a sala ('+((e&&(e.code||e.message))||'erro')+')');}
   mode='host';clubs=hostClubs.slice();hostN=2;slots=Array(4).fill(null);myTeam=0;S=null;hostLobby=true;
   $('roomMode').querySelectorAll('button').forEach(b=>{b.disabled=false;b.classList.toggle('on',b.dataset.m==='2');});
   $('roomDiff').querySelectorAll('button').forEach(b=>b.disabled=false);
   try{await net.presence({n:nick(),t:0,h:1,g:pack()});}catch(e){}
   try{localStorage.setItem('rf_nick',nick());}catch(e){}
-  $('rcode').textContent=code;paintHeads();$('bStart').classList.remove('hidden');$('roomHint').textContent='Vagas vazias viram bots.';
+  $('rcode').textContent=code;if(room.lan)$('roomTip').textContent='Todos no mesmo Wi‑Fi ou hotspot. Seus amigos abrem o app, tocam em ENTRAR e digitam o código'+(net.ips&&net.ips.length?' (ou o IP '+net.ips[0]+').':'.');paintHeads();$('bStart').classList.remove('hidden');$('roomHint').textContent='Vagas vazias viram bots.';
   lobbySig='';show('room');
 }
 async function joinRoom(){
   if(!room)return toast('Online indisponível aqui');
-  const c=($('codeIn').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
-  if(c.length!==4)return toast('Digite o código de 4 letras');
-  try{net=await room.join('fut-'+c.toLowerCase());}catch(e){return toast('Não deu pra entrar ('+((e&&e.code)||'erro')+')');}
-  code=c;mode='client';myTeam=-1;teamPicked=false;cview=null;lastG=null;joinedAt=performance.now();hostSeen=performance.now();
+  const raw=($('codeIn').value||'').trim(),ipHint=room.lan&&/^\d+\.\d+\.\d+\.\d+$/.test(raw)?raw:null;
+  const c=ipHint?'':raw.toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(!ipHint&&c.length!==4)return toast('Digite o código de 4 letras');
+  if(room.lan)toast(ipHint?'Conectando…':'Procurando a sala na rede…');
+  try{net=room.lan?await room.connect(c,ipHint):await room.join('fut-'+c.toLowerCase());}catch(e){return toast('Não deu pra entrar ('+((e&&(e.code||e.message))||'erro')+')');}
+  code=c||'----';mode='client';myTeam=-1;teamPicked=false;cview=null;lastG=null;joinedAt=performance.now();hostSeen=performance.now();
   try{await net.presence({n:nick(),t:-1,i:[0,0,0,0,0,0,0,9999,0]});}catch(e){}
   try{localStorage.setItem('rf_nick',nick());}catch(e){}
   $('rcode').textContent=code;paintHeads();$('bStart').classList.add('hidden');
