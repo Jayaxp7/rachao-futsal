@@ -611,8 +611,10 @@ $('bAgain').onclick=()=>{
 function setNet(ok){$('netst').textContent=ok?'pronto':'indisponível aqui';$('bHost').disabled=!ok;$('bJoin').disabled=!ok;
   if(!ok)$('netst').title='Abra o link do jogo logado no Claude';}
 const LAN_PORT=41234;
-function lanPlugin(){const C=window.Capacitor;if(!C||!(C.isNativePlatform?C.isNativePlatform():C.isNative))return null;
-  return (C.Plugins&&C.Plugins.LanServer)||(C.registerPlugin?C.registerPlugin('LanServer'):null);}
+function lanPlugin(){const C=window.Capacitor;if(!C||typeof C.nativePromise!=='function'||!window.androidBridge)return null;
+  const call=m=>o=>C.nativePromise('LanServer',m,o||{});
+  return {start:call('start'),send:call('send'),broadcast:call('broadcast'),close:call('close'),stop:call('stop'),ips:call('ips'),
+    addListener:async(ev,fn)=>C.addListener('LanServer',ev,d=>fn(d||{}))};}
 function lanRoom(P){
   const J=JSON.stringify;
   async function ownIps(){try{return ((await P.ips()).ips||[]).filter(ip=>/^(10|172|192)\./.test(ip));}catch(e){return[];}}
