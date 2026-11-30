@@ -38,6 +38,9 @@ No Modo TV escolha 🛶 CANOA. Dois por canoa: o primeiro rema na esquerda e o s
 ### Dominó (Modo TV)
 Na tela inicial escolha DOMINÓ. Quatro jogadores em duplas (1º e 3º contra 2º e 4º). Cada celular mostra as pedras do jogador: na sua vez, toque numa pedra que encaixa (e escolha a ponta, se servir nas duas). A mão bate a pedra na mesa da TV. Quem não tem pedra passa sozinho. Bateu ou trancou, a dupla faz o ponto; ganha quem fizer 3 rodadas. Vagas viram bots. Pedras e mão em pixel art desenhadas no próprio jogo.
 
+### Stop! (Modo TV)
+Na tela inicial escolha STOP!. A TV sorteia a letra e cada um escreve no celular: Nome, Animal, Lugar, Fruta, Objeto e Profissão. Quem completar tudo aperta STOP! e os outros têm 5 segundos. Na conferência, cada um marca no celular o que não vale (precisa da maioria pra anular). Resposta única vale 10, repetida 5, vazia ou com outra letra 0. São 5 rodadas, até 8 jogadores, sem bots.
+
 
 ### Créditos de arte
 Sprites pixel art do Pega Caranguejo: [Kenney](https://kenney.nl) — Tiny Town e Tiny Dungeon (CC0).

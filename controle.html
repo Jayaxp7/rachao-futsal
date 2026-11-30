@@ -62,6 +62,26 @@ button{font-family:Inter;cursor:pointer}
 #domSide div{display:flex;gap:14px}
 #domSide button{padding:16px 22px;border:0;border-radius:14px;font:18px Bungee,sans-serif;background:#FFD43B;color:#2a1a00;box-shadow:0 5px 0 #b4501a}
 #domSide button.x{background:#555;color:#fff;box-shadow:0 5px 0 #222}
+#stp{position:fixed;inset:0;z-index:1;overflow:auto;touch-action:pan-y;padding:58px 12px 16px;color:#2b3a67;
+  background:#f6efdc repeating-linear-gradient(180deg,transparent 0 33px,#a9c7e8 33px 35px)}
+#stp .hd{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:8px}
+#stp .lt{width:58px;height:58px;display:flex;align-items:center;justify-content:center;background:#f0c870;border:4px solid #5a3a1a;box-shadow:inset 0 -5px 0 #c89848,0 4px 0 rgba(0,0,0,.3);font:34px Bungee,sans-serif;color:#4a2a10}
+#stp .tm{font:20px Bungee,sans-serif}
+#stp .tm.red{color:#d6303a}
+#stp .gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px 12px}
+#stp label{display:flex;flex-direction:column;gap:3px;font:13px Bungee,sans-serif}
+#stp input{background:#fff;color:#222;border:3px solid #2b3a67;border-radius:0;padding:9px 10px;font:800 17px Inter;user-select:text;-webkit-user-select:text;touch-action:manipulation;text-transform:uppercase}
+#stp input.bad{border-color:#d6303a}
+#stp input:disabled{background:#e6e0d0;color:#777}
+#stp .sb{display:block;margin:12px auto 0;padding:14px 30px;border:0;font:22px Bungee,sans-serif;color:#fff;background:#d6303a;box-shadow:0 5px 0 #7a1a1a}
+#stp .sb:disabled{background:#b9a9a9;box-shadow:0 5px 0 #8a7a7a}
+#stp .big{display:block;text-align:center;font:22px Bungee,sans-serif;margin:30px 0 10px}
+#stp .msg{text-align:center;font-weight:800;font-size:15px}
+#stp .rv{display:flex;flex-direction:column;gap:6px}
+#stp .rv h4{font:14px Bungee,sans-serif;margin-top:6px}
+#stp .rv button{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border:3px solid #2b3a67;background:#fff;color:#222;font:800 16px Inter;text-align:left}
+#stp .rv button small{font-weight:700;color:#777}
+#stp .rv button.off{background:#f3c4c4;border-color:#d6303a;text-decoration:line-through;color:#a03030}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:rgba(0,0,0,.8);padding:10px 16px;border-radius:12px;font-weight:700;font-size:14px;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
 #toast.show{opacity:1}
 </style>
@@ -88,6 +108,7 @@ button{font-family:Inter;cursor:pointer}
 </div>
 
 <div id="play" class="hidden">
+  <div id="stp" class="hidden"></div>
   <div id="dom" class="hidden"><div id="domW"></div><div id="domHand"></div><div id="domE"></div></div>
   <div id="domSide" class="hidden"><b>EM QUAL PONTA?</b><div><button id="dsL"></button><button id="dsR"></button></div><button class="x" id="dsX">CANCELAR</button></div>
   <div id="top"><img id="meImg" alt=""><span id="meL"></span><span id="scT"></span></div>
@@ -153,14 +174,14 @@ async function go(){
   $('lobSt').textContent='Procurando a TV…';show('lobby');
 }
 $('bGo').onclick=go;$('codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')go();});
-function leave(msg){try{net&&net.leave();}catch(e){}net=null;cx=null;resetBtns();domUI(null);show('join');$('joinSt').textContent=msg||'Digite o código da TV pra entrar de novo.';}
+function leave(msg){try{net&&net.leave();}catch(e){}net=null;cx=null;resetBtns();domUI(null);stpUI(null);show('join');$('joinSt').textContent=msg||'Digite o código da TV pra entrar de novo.';}
 $('bOut').onclick=()=>leave();
 let quitArm=0;$('quit').onclick=()=>{const n=Date.now();if(n-quitArm>2000){quitArm=n;toast('Toque de novo pra sair');return;}leave();};
 function setTeam(t){myTeam=t;if(net)net.presence({t});paintTeams();}
 
 // ---------- joystick ----------
 const joy={id:null,ox:0,oy:0,jx:0,jy:0};
-$('play').addEventListener('pointerdown',e=>{if(domOn||e.target.closest('.abtn')||joy.id!==null||e.clientX>innerWidth*.55)return;
+$('play').addEventListener('pointerdown',e=>{if(domOn||stpOn||e.target.closest('.abtn')||joy.id!==null||e.clientX>innerWidth*.55)return;
   joy.id=e.pointerId;joy.ox=e.clientX;joy.oy=e.clientY;joy.jx=joy.jy=0;
   const b=$('jbase');b.style.left=joy.ox+'px';b.style.top=joy.oy+'px';b.classList.remove('hidden');$('jhint').classList.add('hidden');$('jknob').style.transform='translate(-50%,-50%)';});
 window.addEventListener('pointermove',e=>{if(e.pointerId!==joy.id)return;let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;const m=Math.hypot(dx,dy),R=55;
@@ -213,7 +234,7 @@ window.addEventListener('keyup',e=>{keys[e.code]=0;const i=KB.indexOf(e.code);if
 function packIn(){let jx=joy.jx,jy=joy.jy;
   const kx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),ky=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);
   if(kx||ky){const m=Math.hypot(kx,ky);jx=kx/m;jy=ky/m;}
-  return {j:[Math.round(jx*100),Math.round(jy*100)],b:bst.map(s=>[s.p,s.r,s.ms,s.aa,s.ra]),d:domD};}
+  return {j:[Math.round(jx*100),Math.round(jy*100)],b:bst.map(s=>[s.p,s.r,s.ms,s.aa,s.ra]),d:domD,s:stpS};}
 let lastSig='',lastT=0;
 function sendNow(){if(!net)return;const c=packIn(),sig=JSON.stringify(c);lastSig=sig;lastT=performance.now();net.presence({c});}
 
@@ -253,7 +274,7 @@ function onCx(){
   const me=cx.pl&&cx.pl[net.me];
   $('meL').textContent=me?me.l:'👀';$('meL').style.color=me&&me.c?(me.c==='#151515'?'#fff':me.c):'#fff';
   $('meImg').classList.toggle('hidden',!(me&&me.img));if(me&&me.img)$('meImg').src=me.img;
-  domUI(cx.dom&&me&&me.dom?me.dom:null);
+  domUI(cx.dom&&me&&me.dom?me.dom:null);stpUI(me&&me.stop?me.stop:null);
   $('scT').textContent=cx.sc||'';$('msg').textContent=me?'OLHE A TELA 📺':'ASSISTINDO — escolha um time na sala';
   if(cx.ph==='lobby'){$('lobSt').textContent=cx.hint||'Aguardando a TV começar…';paintTeams();show('lobby');}
   else{show('play');$('endov').classList.toggle('hidden',cx.ph!=='end');$('endS').textContent=cx.sc||'';}
@@ -280,6 +301,40 @@ function domUI(d){domOn=!!d;$('dom').classList.toggle('hidden',!d);$('msg').clas
     box.appendChild(c);});}
 $('dsL').onclick=()=>{if(domPick!=null)domSend(domPick,1);};$('dsR').onclick=()=>{if(domPick!=null)domSend(domPick,2);};
 $('dsX').onclick=()=>{domPick=null;$('domSide').classList.add('hidden');};
+// ---------- stop: escrever no celular ----------
+let stpOn=false,stpS={r:0,a:[],st:0,v:[],ok:0},stpKey='';
+const nrm=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().trim();
+function stpUI(o){stpOn=!!o;$('stp').classList.toggle('hidden',!o);if(o){$('msg').classList.add('hidden');$('jhint').classList.add('hidden');}
+  if(!o){stpKey='';return;}
+  const box=$('stp'),key=o.ph+'|'+o.r;
+  if(o.r!==stpS.r){stpS={r:o.r,a:o.c.map(()=>''),st:0,v:[],ok:0};}
+  const tm=o.tl?(Math.floor(o.tl/60)+':'+String(o.tl%60).padStart(2,'0')):'';
+  if(key!==stpKey){stpKey=key;box.textContent='';box.scrollTop=0;
+    if(o.ph==='spin'){box.innerHTML='<div class="big">OLHE A TV 📺<br>SORTEANDO A LETRA…</div>';}
+    else if(o.ph==='write'){box.innerHTML='<div class="hd"><div class="lt"></div><span class="tm" id="stTm"></span></div><div class="msg" id="stMsg"></div><div class="gr" id="stGr"></div><button class="sb" id="stBtn">STOP!</button>';
+      box.querySelector('.lt').textContent=o.L;const gr=$('stGr');
+      o.c.forEach((c,i)=>{const lb=document.createElement('label');lb.textContent=c;const inp=document.createElement('input');inp.maxLength=24;inp.autocomplete='off';inp.value=stpS.a[i]||'';inp.placeholder=o.L+'…';
+        inp.setAttribute('autocapitalize','characters');inp.setAttribute('autocorrect','off');inp.spellcheck=false;
+        inp.oninput=()=>{stpS.a[i]=inp.value;inp.classList.toggle('bad',!!inp.value.trim()&&nrm(inp.value)[0]!==o.L);stpBtn();};
+        inp.onfocus=()=>setTimeout(()=>inp.scrollIntoView({block:'center'}),250);
+        inp.onkeydown=e=>{if(e.key==='Enter'){const n=gr.querySelectorAll('input')[i+1];if(n)n.focus();else inp.blur();}};
+        lb.appendChild(inp);gr.appendChild(lb);});
+      $('stBtn').onclick=()=>{if(!stpS.a.every(v=>v.trim()))return toast('Preencha tudo pra dar STOP');stpS.st=o.r;buzz(80);sendNow();};
+      stpBtn();}
+    else if(o.ph==='review'){box.innerHTML='<div class="hd"><b style="font:18px Bungee">CONFERÊNCIA</b><span class="tm" id="stTm"></span></div><div class="msg">Toque no que NÃO VALE (errado ou inventado). Depois aperte PRONTO.</div><div class="rv" id="stRv"></div><button class="sb" id="stOk" style="background:#1f9a4a;box-shadow:0 5px 0 #0d5a28">PRONTO</button>';
+      const rv=$('stRv');let last=-1;
+      if(!o.rv.length)rv.innerHTML='<div class="msg">Ninguém mais escreveu nada válido nessa rodada.</div>';
+      o.rv.slice().sort((a,b)=>a[1]-b[1]).forEach(([k,ci,v,n])=>{if(ci!==last){last=ci;const h=document.createElement('h4');h.textContent=o.c[ci];rv.appendChild(h);}
+        const b=document.createElement('button');b.innerHTML='<span></span><small></small>';b.firstChild.textContent=v.toUpperCase();b.lastChild.textContent=n;
+        b.classList.toggle('off',stpS.v.includes(k));b.onclick=()=>{const j=stpS.v.indexOf(k);if(j>=0)stpS.v.splice(j,1);else stpS.v.push(k);b.classList.toggle('off',j<0);buzz(15);sendNow();};rv.appendChild(b);});
+      $('stOk').onclick=()=>{stpS.ok=o.r;$('stOk').disabled=true;$('stOk').textContent='ESPERANDO OS OUTROS…';sendNow();};}
+    else if(o.ph==='score'){box.innerHTML='<div class="big" id="stSc"></div><div class="msg">Olhe a TV 📺</div>';}
+    else box.innerHTML='<div class="big">FIM DO STOP!</div>';}
+  if($('stTm')){$('stTm').textContent=tm;$('stTm').classList.toggle('red',o.tl<=10);}
+  if(o.ph==='write'){const lock=!!o.sb;$('stMsg').textContent=o.sb?'⛔ '+o.sb+' DEU STOP! Termina rápido!':'Escreva palavras com a letra '+o.L;
+    if(o.sb){$('stBtn').disabled=true;$('stBtn').textContent='STOP DADO';}}
+  if($('stSc'))$('stSc').textContent='+'+o.rs+' NESSA RODADA · '+o.pts+' PTS ('+o.pos+'º)';}
+function stpBtn(){const b=$('stBtn');if(!b||b.textContent==='STOP DADO')return;b.disabled=!stpS.a.every(v=>v.trim());}
 requestAnimationFrame(tick);
 if($('codeIn').value.length===4&&$('nickIn').value)$('bGo').focus();
 </script>
