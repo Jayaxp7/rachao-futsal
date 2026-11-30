@@ -166,12 +166,17 @@ const SP={dirt:[[0,0],[16,0],[32,0],[48,0]],tree:[[48,48,16,32],[64,48,16,16]],b
 function spr(sx,sy,x,y,sc,flip,sw,sh){sw=sw||16;sh=sh||16;const w=sw*sc,h=sh*sc;ctx.save();ctx.translate(Math.round(x),Math.round(y));if(flip)ctx.scale(-1,1);
   ctx.drawImage(ATL,sx,sy,sw,sh,-w/2,-h/2,w,h);ctx.restore();}
 let BG=null;
-function buildBG(){if(!ATL.complete||!ATL.naturalWidth)return null;const c=document.createElement('canvas');c.width=CW;c.height=CH;const b=c.getContext('2d');b.imageSmoothingEnabled=false;
+function buildBG(){if(!ATL.complete||!ATL.naturalWidth||(window.SPR&&!SPR.all()))return null;const c=document.createElement('canvas');c.width=CW;c.height=CH;const b=c.getContext('2d');b.imageSmoothingEnabled=false;
   const T=48;let sd=7;const rnd=()=>{sd=(sd*9301+49297)%233280;return sd/233280;};
   for(let y=0;y<CH;y+=T)for(let x=0;x<CW;x+=T){const r=rnd(),d=SP.dirt[r<.88?0:r<.92?1:r<.96?2:3];b.drawImage(ATL,d[0],d[1],16,16,x,y,T,T);
     const cx_=x+T/2,cy_=y+T/2;if(MUD.some(m=>((cx_-m.x)/m.a)**2+((cy_-m.y)/m.b)**2<1)){b.fillStyle='rgba(58,34,14,.62)';b.fillRect(x,y,T,T);b.fillStyle='rgba(255,255,255,.10)';if(rnd()<.5)b.fillRect(x+12,y+12,9,3);}
     else{b.fillStyle='rgba(70,45,20,.42)';b.fillRect(x,y,T,T);}}
   HOLES.forEach(h=>{const x=Math.round(h.x/3)*3,y=Math.round(h.y/3)*3;b.fillStyle='#3a2512';b.fillRect(x-18,y-9,36,18);b.fillRect(x-12,y-12,24,24);b.fillStyle='#160d05';b.fillRect(x-12,y-6,24,12);b.fillRect(x-6,y-9,12,18);});
+  // enfeites do mangue (biblioteca)
+  if(window.SPR){const DEC=[['town',29,2.6],['plat',124,2.2],['plat',125,2.2],['town',17,2.6],['battle',94,2.4],['battle',112,2.4]];
+    for(let i=0;i<70;i++){const x=40+rnd()*(CW-80),y=60+rnd()*(CH-100);
+      if(MUD.some(m=>((x-m.x)/m.a)**2+((y-m.y)/m.b)**2<1.15)||HOLES.some(h=>Math.hypot(h.x-x,h.y-y)<60))continue;
+      const d=DEC[Math.floor(rnd()*DEC.length)];SPR.draw(b,d[0],d[1],x,y,d[2],rnd()<.5);}}
   return c;}
 
 function drawCrab(c,k){const sc=(c.type==='g'?4:3)*(c.em<1?.4+.6*c.em:1),a=SP.crab[c.type],bob=Math.sin(c.leg)>0?-3:0;
