@@ -39,6 +39,10 @@ button{font-family:Inter;cursor:pointer}
 #jhint{position:fixed;left:28px;bottom:40px;font-size:13px;font-weight:700;color:rgba(255,255,255,.45);pointer-events:none}
 .abtn{position:fixed;border-radius:50%;border:0;font-family:Bungee,sans-serif;color:#1a1a1a;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1;box-shadow:0 4px 0 rgba(0,0,0,.35);background:conic-gradient(var(--c) calc(var(--cd,1)*360deg),rgba(0,0,0,.45) 0)}
 .abtn.cool{color:rgba(255,255,255,.75)}
+.slide{position:fixed;right:14px;top:64px;bottom:14px;width:min(150px,28vw);border-radius:22px;background:rgba(255,255,255,.08);border:3px dashed var(--c,#FFD43B);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:14px;gap:6px;font-family:Bungee,sans-serif;color:var(--c,#FFD43B);font-size:15px;touch-action:none;overflow:hidden;user-select:none}
+.slide small{font-family:Inter,sans-serif;font-weight:800;font-size:10px;color:#fff;opacity:.75;text-align:center;padding:0 6px}
+.slide i{position:absolute;left:0;right:0;top:0;height:0;background:var(--c,#FFD43B);opacity:.35;pointer-events:none}
+.slide b{position:absolute;left:50%;width:44px;height:44px;margin-left:-22px;border-radius:12px;background:var(--c,#FFD43B);top:40%;pointer-events:none;box-shadow:0 4px 0 rgba(0,0,0,.35)}
 .abtn.on{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
 #pow{position:fixed;width:96px;height:9px;border-radius:5px;background:rgba(0,0,0,.5);overflow:hidden;pointer-events:none}
 #pow i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7CFF6B,#FFD43B,#FF4B4B)}
@@ -155,7 +159,19 @@ function buildBtns(spec){
   const sig=JSON.stringify(spec||[]);if(sig===btnSig)return;btnSig=sig;
   const box=$('btns');box.textContent='';B=(spec||[]).slice(0,4);bst=B.map(()=>({p:0,r:0,ms:0,aa:9999,ra:9999,down:0,cdAt:-1e9}));
   $('pow').classList.add('hidden');
-  B.forEach((b,i)=>{const P=POS[i],el=document.createElement('button');el.className='abtn';el.textContent=String(b.l||'').slice(0,10);
+  const hasSl=B.some(b=>b.t==='slide');let k=0;
+  B.forEach((b,i)=>{
+    if(b.t==='slide'){const el=document.createElement('div');el.className='slide';el.style.setProperty('--c',b.c||'#FFD43B');
+      el.innerHTML='<i></i><b></b>';const t=document.createElement('span');t.textContent=String(b.l||'PUXAR').slice(0,10);el.appendChild(t);
+      const h=document.createElement('small');h.textContent='arraste pra baixo devagar';el.appendChild(h);
+      const st=bst[i];st.tot=0;let ly=null,y0=0;
+      el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();ly=y0=e.clientY;st.p++;try{el.setPointerCapture(e.pointerId);}catch(_){}buzz(8);});
+      el.addEventListener('pointermove',e=>{if(ly===null)return;const dy=e.clientY-ly;ly=e.clientY;if(dy>0){st.tot+=dy;st.ms=Math.round(st.tot);}
+        const r=el.getBoundingClientRect(),f=Math.max(0,Math.min(1,(e.clientY-r.top)/r.height));el.firstChild.style.height=(f*100)+'%';el.children[1].style.top=(f*100-6)+'%';});
+      const up=()=>{if(ly===null)return;ly=null;st.r++;el.firstChild.style.height='0';el.children[1].style.top='40%';sendNow();};
+      el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);box.appendChild(el);b.el=el;return;}
+    const P=hasSl?Object.assign({},POS[Math.min(3,++k)],{}):POS[i];if(hasSl)P.r+=Math.min(150,innerWidth*.28)+10;
+    const el=document.createElement('button');el.className='abtn';el.textContent=String(b.l||'').slice(0,10);
     el.style.width=el.style.height=P.s+'px';el.style.right=P.r+'px';el.style.bottom=P.b+'px';el.style.setProperty('--c',b.c||'#FFD43B');
     el.style.fontSize=(i===0?14:(String(b.l||'').length>6?9:11))+'px';
     el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();press(i);try{el.setPointerCapture(e.pointerId);}catch(_){}});
@@ -163,11 +179,11 @@ function buildBtns(spec){
     box.appendChild(el);b.el=el;
     if(b.t==='charge'){const pw=$('pow');pw.style.right=(P.r-2)+'px';pw.style.bottom=Math.max(4,P.b-16)+'px';pw.classList.remove('hidden');}});
 }
-function press(i){const b=B[i],s=bst[i];if(!b||s.down)return;const now=performance.now();
+function press(i){const b=B[i],s=bst[i];if(b&&b.t==='slide'){s.tot=(s.tot||0)+15;s.ms=Math.round(s.tot);return;}if(!b||s.down)return;const now=performance.now();
   if(b.cd&&now-s.cdAt<b.cd*1000)return;
   s.down=now;s.p++;const a=dirAng();s.aa=a==null?9999:Math.round(a*100);b.el.classList.add('on');buzz(b.t==='charge'?10:20);
   if(b.cd)s.cdAt=now;sendNow();}
-function release(i){const b=B[i],s=bst[i];if(!b||!s.down)return;s.ms=Math.round(performance.now()-s.down);s.down=0;s.r++;
+function release(i){const b=B[i],s=bst[i];if(!b||b.t==='slide'||!s.down)return;s.ms=Math.round(performance.now()-s.down);s.down=0;s.r++;
   const a=dirAng();s.ra=a==null?9999:Math.round(a*100);b.el.classList.remove('on');sendNow();}
 // teclado (pra testar no PC): setas/WASD + Espaço, J, L, K
 const keys={};const KB=['Space','KeyJ','KeyL','KeyK'];
