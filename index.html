@@ -52,6 +52,13 @@ button{font-family:Inter;cursor:pointer}
 .big:active{transform:translateY(3px);box-shadow:0 2px 0 #b4501a}
 .big.alt{background:#7FE3FF;box-shadow:0 5px 0 #1f6c8c;color:#06243a}
 .big:disabled{opacity:.4}
+.gcards{display:flex;flex-direction:column;gap:12px}
+.gcard{display:flex;align-items:center;gap:14px;text-align:left;padding:14px 16px;border-radius:18px;border:2px solid rgba(255,255,255,.18);background:rgba(0,0,0,.28);color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.3);cursor:pointer}
+.gcard:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.3)}
+.gcard .ic{font-size:44px;line-height:1;flex:none;width:56px;text-align:center}
+.gcard b{display:block;font:20px Bungee,sans-serif;color:#FFD43B}
+.gcard small{display:block;font-size:13px;opacity:.85;margin-top:3px;line-height:1.3}
+.gcard.f{background:linear-gradient(135deg,#FFD43B,#ffb627);border-color:#FFD43B;color:#2a1a00;box-shadow:0 5px 0 #b4501a}.gcard.f b{color:#2a1a00}
 .ghost{padding:11px;border:2px solid rgba(255,255,255,.25);border-radius:12px;background:transparent;color:#fff;font-weight:800}
 .seg{display:flex;gap:8px}
 .seg button{flex:1;padding:11px;border-radius:12px;border:2px solid rgba(255,255,255,.2);background:rgba(0,0,0,.25);color:#fff;font:15px Bungee,sans-serif}
@@ -129,8 +136,22 @@ table.tb{width:100%;border-collapse:collapse;font-size:13px;font-weight:700;back
   <button id="bHold" class="abtn">SEGURAR</button>
 </div>
 
-<div id="menu" class="screen">
+<div id="home" class="screen">
   <div class="card">
+    <h1>RACHÃO<span>JOGOS</span></h1>
+    <div class="plabel">ESCOLHA O JOGO</div>
+    <div class="gcards">
+      <button class="gcard f" data-g="0"><span class="ic">⚽</span><span><b>FUTSAL</b><small>Treino contra bots, campeonato, online e Modo TV</small></span></button>
+      <button class="gcard" data-g="1"><span class="ic">🦀</span><span><b>PEGA CARANGUEJO</b><small>Modo TV · cata caranguejo no mangue antes da maré subir</small></span></button>
+      <button class="gcard" data-g="2"><span class="ic">🛶</span><span><b>CORRIDA DE CANOA</b><small>Modo TV · dois por canoa, um rema de cada lado</small></span></button>
+    </div>
+    <p class="help">Nos jogos de Modo TV o notebook vira a tela e cada celular vira controle.</p>
+  </div>
+</div>
+
+<div id="menu" class="screen hidden">
+  <div class="card">
+    <button id="bHome" class="ghost">← ESCOLHER OUTRO JOGO</button>
     <h1>RACHÃO<span>FUTSAL</span></h1>
     <input id="nick" maxlength="12" placeholder="Seu apelido" autocomplete="off">
     <div class="plabel">SEU TIME</div><div class="pick" id="pk0"></div>
@@ -597,7 +618,7 @@ function hud(sc,tm){
 }
 
 // ---------- telas ----------
-function show(id){for(const s of ['menu','room','end','camp','padj'])$(s).classList.toggle('hidden',s!==id);}
+function show(id){for(const s of ['home','menu','room','end','camp','padj'])$(s).classList.toggle('hidden',s!==id);}
 function gameUI(on){for(const s of ['hud','quit','topbtns','ctrl'])$(s).classList.toggle('hidden',!on);if(tvMode)$('ctrl').classList.add('hidden');if(!on)$('padinfo').classList.add('hidden');if(!on)$('spec').classList.add('hidden');
   $('bEmo').classList.toggle('hidden',!(on&&!tvMode&&(mode==='host'||mode==='client')));$('emobar').classList.add('hidden');}
 function segPick(el,cb){el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;el.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));cb(+b.dataset.m);});}
@@ -631,7 +652,13 @@ function startMatch(n,diff,cl,champ){
 $('bOff').onclick=startOffline;
 $('quit').onclick=()=>{if(mode==='off'){if(campMatch){campMatch=false;showCamp();}else toMenu();}else leaveNet();};
 $('bFs').onclick=()=>{try{const d=document.documentElement;(document.fullscreenElement?document.exitFullscreen():d.requestFullscreen({navigationUI:'hide'})).catch(()=>toast('Tela cheia indisponível aqui'));}catch(e){toast('Tela cheia indisponível aqui');}};
-function toMenu(){mode='menu';S=null;cview=null;campMatch=false;gameUI(false);show('menu');}
+let homeGame=0;
+function toMenu(){mode='menu';S=null;cview=null;campMatch=false;gameUI(false);show(homeGame>0?'home':'menu');}
+$('bHome').onclick=()=>{homeGame=0;show('home');};
+document.querySelectorAll('#home .gcard').forEach(b=>b.onclick=async()=>{const g=+b.dataset.g;homeGame=g;
+  if(g===0)return show('menu');
+  if(!room)return toast('Conectando… tenta de novo em instantes');
+  curGame=g;await hostRoom(true);if(mode!=='host'){curGame=0;return;}gameSelUI();});
 $('bEndMenu').onclick=()=>{if(mode==='off'){if(campMatch)campFinishMatch();else toMenu();}else leaveNet();};
 $('bAgain').onclick=()=>{
   if(mode==='off'){if(campMatch)campFinishMatch();else startOffline();}
@@ -1041,7 +1068,7 @@ const MINI={1:{mod:()=>Crab,gm:'crab',title:'🦀 Pega Caranguejo',ico:'🦀',hi
     win:(w,n)=>'🛶 '+n+' VENCEU',sub:()=>'1º lugar',line:p=>(p.done?'chegou':Math.min(99,Math.round(p.x/Canoa.L*100))+'% do rio')}};
 const MG=()=>MINI[curGame].mod();
 function crabPlayers(){return net.peers().filter(p=>!(p.presence&&p.presence.h===1)).map(p=>({id:p.peer,name:String(p.presence.n||'Jogador').slice(0,12)}));}
-function gameSelUI(){const tv=tvMode&&mode==='host',cr=tv&&curGame>0;$('gameSel').classList.toggle('hidden',!tv);
+function gameSelUI(){const tv=tvMode&&mode==='host',cr=tv&&curGame>0;$('gameSel').classList.add('hidden');
   $('roomMode').classList.toggle('hidden',cr);document.querySelector('#room .teams').classList.toggle('hidden',cr);$('roomDiff').classList.toggle('hidden',cr);$('crabList').classList.toggle('hidden',!cr);
   $('roomHint').textContent=cr?MINI[curGame].room:'Vagas vazias viram bots.';$('crabList').dataset.sig='';cxSig='';lobbySig='';}
 segPick($('gameSel'),m=>{if(mode!=='host')return;curGame=m;gameSelUI();});
