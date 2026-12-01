@@ -59,3 +59,6 @@ Na tela inicial escolha PIÃO. Até 4, vagas viram bots. Mire com o joystick, se
 
 ### Créditos de arte
 Sprites pixel art do Pega Caranguejo: [Kenney](https://kenney.nl) — Tiny Town e Tiny Dungeon (CC0).
+
+### Goleiro
+No 2x2 cada time tem um goleiro automático (camisa 1, cores invertidas). Ele fica preso na pequena área, acompanha a bola na linha do gol e sai pra cortar quando ela chega perto; com a bola, passa pra um companheiro ou chuta longe. No 4x4 o camisa 1 também não sai da pequena área.
