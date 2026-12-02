@@ -1208,13 +1208,13 @@ const MINI={1:{mod:()=>Crab,gm:'crab',title:'🦀 Pega Caranguejo',ico:'🦀',hi
     win:(w,n)=>'🔮 '+n+' VENCEU',sub:w=>(w?w.score:0)+' bolinhas',line:p=>p.score+' bolinhas'},
   9:{mod:()=>Piao,gm:'piao',title:'🌀 Pião',ico:'🌀',hint:'Aguardando a TV começar… Mira com o joystick, segura GIRAR e solta pra lançar. Rodando: joystick inclina e TRANCO dá investida!',room:'Cada um com seu pião, até 4. Vagas viram bots. Último rodando ganha a rodada; quem fizer 3 é o rei do pião.',
     win:(w,n)=>'🌀 '+n+' É O REI DO PIÃO',sub:w=>(w?w.score:0)+' rodadas',line:p=>p.score+' rodadas'},
-  10:{mod:()=>Pique,gm:'pique',title:'🚩 Pique-bandeira',ico:'🚩',hint:'Aguardando a TV começar… Roube a bandeira do outro lado. Pego no campo inimigo você fica COLADO até um companheiro te encostar. CORRER dá um arranco.',room:'Dois times (1º, 3º, 5º… amarelo; 2º, 4º… azul), até 8. Vagas viram bots. Primeiro a 3 bandeiras.',fill:n=>Math.max(4,n+n%2),max:8,
+  10:{mod:()=>Pique,gm:'pique',title:'🚩 Pique-bandeira',ico:'🚩',hint:'Aguardando a TV começar… Roube a bandeira do outro lado. Pego no campo inimigo você fica COLADO até um companheiro te encostar. CORRER dá um arranco.',room:'Escolha 2v2 ou 4v4 e a dificuldade. Times na ordem que entraram (1º, 3º… amarelo; 2º, 4º… azul). Vagas viram bots. Primeiro a 3 bandeiras.',fill:n=>Math.min(8,Math.max(2*hostN,n+n%2)),max:8,
     lobby:ps=>[0,1].map(t=>{const m=ps.filter((p,i)=>i%2===t);return{t:(t?'🔵 ':'🟡 ')+m.map(p=>p.name).join(' + '),bot:m.every(p=>p.bot)};}),
     win:(w,n)=>w&&w.score>0?'🚩 TIME '+w.tn+' VENCEU':'EMPATE',sub:w=>(w?w.score:0)+' bandeiras',line:p=>'time '+p.tn.toLowerCase()+' · '+p.score+' bandeiras'}};
 const MG=()=>MINI[curGame].mod();
 function crabPlayers(){return net.peers().filter(p=>!(p.presence&&p.presence.h===1)).map(p=>({id:p.peer,name:String(p.presence.n||'Jogador').slice(0,12)}));}
 function gameSelUI(){const tv=tvMode&&mode==='host',cr=tv&&curGame>0;$('gameSel').classList.add('hidden');
-  $('roomMode').classList.toggle('hidden',cr);document.querySelector('#room .teams').classList.toggle('hidden',cr);$('roomDiff').classList.toggle('hidden',cr);$('crabList').classList.toggle('hidden',!cr);
+  const pq=cr&&curGame===10;$('roomMode').classList.toggle('hidden',cr&&!pq);document.querySelector('#room .teams').classList.toggle('hidden',cr);$('roomDiff').classList.toggle('hidden',cr&&!pq);$('crabList').classList.toggle('hidden',!cr);
   $('roomHint').textContent=cr?MINI[curGame].room:'Vagas vazias viram bots.';$('crabList').dataset.sig='';cxSig='';lobbySig='';}
 segPick($('gameSel'),m=>{if(mode!=='host')return;curGame=m;gameSelUI();});
 function renderCrabLobby(){const ps=lobbyFill(),M=MINI[curGame],sig=curGame+ps.map(p=>p.id+p.name).join(',');const ul=$('crabList');if(ul.dataset.sig===sig)return;ul.dataset.sig=sig;ul.textContent='';

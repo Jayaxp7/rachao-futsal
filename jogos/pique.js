@@ -8,14 +8,13 @@ const CW=1600,CH=900,X0=90,X1=1510,Y0=140,Y1=840,MX=800,FY=490,WIN=3,TIME=240,TA
 const TC=['#FFD43B','#4DA3FF'],TN=['AMARELO','AZUL'],FX=[190,1410];
 const d2=(a,b,c,d)=>Math.hypot(a-c,b-d);
 const side=x=>x<MX?0:1;
-function create(players){const g={t:0,cd:3,ph:'play',sc:[0,0],fl:[],fx:[],rs:0,
+function create(players){const g={t:0,cd:3,ph:'play',sc:[0,0],fl:[],fx:[],rs:0,df:(typeof hostDiff!=='undefined'?hostDiff:1),
   ps:players.slice(0,8).map((p,i)=>({id:p.id,name:p.name,bot:!!p.bot,ix:i,team:i%2,col:TC[i%2],x:0,y:0,frozen:false,imm:0,flag:false,dash:0,dcd:0,face:1,lp:null,ai:{t:0,tx:0,ty:0,role:0}}))};
   place(g);return g;}
 function place(g){[0,1].forEach(t=>{const m=g.ps.filter(p=>p.team===t);m.forEach((p,k)=>{p.frozen=false;p.imm=0;p.flag=false;p.dash=0;p.dcd=0;
-    p.x=t?1200+(k%2)*80:400-(k%2)*80;p.y=Y0+(k+1)*(Y1-Y0)/(m.length+1);p.face=t?-1:1;p.ai.role=k%3===0?0:k%3===1?1:2;p.ai.t=0;});});}
+    p.x=t?1200+(k%2)*80:400-(k%2)*80;p.y=Y0+(k+1)*(Y1-Y0)/(m.length+1);p.face=t?-1:1;p.ai.role=k%4===0?0:1;p.vx=p.vy=0;p.ai.w=0;p.ai.t=0;});});}
 function float(g,x,y,txt,col){g.fl.push({x,y,txt,col:col||'#fff',t:1.5});}
 function say(t){if(typeof narrate==='function')narrate(t);}
-function A_def(p){return p.ai.role===0;}
 function carrier(g,t){return g.ps.find(p=>p.team===t&&p.flag);} // t = time que carrega
 function step(g,dt,inputs){g.t+=dt;g.fl=g.fl.filter(f=>(f.t-=dt)>0);g.fx=g.fx.filter(f=>(f.t-=dt)>0);g.fx.forEach(f=>{f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=380*dt;});
   if(g.ph==='end')return;
@@ -28,28 +27,11 @@ function step(g,dt,inputs){g.t+=dt;g.fl=g.fl.filter(f=>(f.t-=dt)>0);g.fx=g.fx.fi
     if(p.frozen)return;
     let vx=0,vy=0;
     if(!p.bot){const i=ins[p.ix];vx=i.jx;vy=i.jy;if(i.press&&p.dcd<=0){p.dash=.22;p.dcd=2.6;snd('dash');}}
-    else{const A=p.ai;A.t-=dt;const foe=1-p.team,home=p.team===0,myF=FX[p.team],enF=FX[foe];
-      const inEn=side(p.x)===foe,mates=g.ps.filter(q=>q.team===p.team);
-      const frozenMate=mates.filter(q=>q.frozen).sort((a,c)=>d2(p.x,p.y,a.x,a.y)-d2(p.x,p.y,c.x,c.y))[0];
-      const intr=g.ps.filter(q=>q.team===foe&&!q.frozen&&side(q.x)===p.team).sort((a,c)=>d2(a.x,a.y,myF,FY)-d2(c.x,c.y,myF,FY))[0];
-      let tx,ty;
-      if(p.flag){tx=home?MX-120:MX+120;ty=p.y+(Math.random()-.5)*10;const th=g.ps.find(q=>q.team===foe&&!q.frozen&&d2(q.x,q.y,p.x,p.y)<170);if(th){ty=p.y+(p.y>th.y?1:-1)*120;}
-}
-      else if(A.role===0&&intr&&d2(intr.x,intr.y,myF,FY)<430){tx=intr.x;ty=intr.y;} // zagueiro: caça invasor
-      else if(frozenMate&&(A.role!==0||mates.every(q=>q===p||q.ai.role===0||q.frozen))&&!(d2(frozenMate.x,frozenMate.y,p.x,p.y)>900)){tx=frozenMate.x;ty=frozenMate.y;} // resgate
-      else if(A.role===0){tx=myF+(home?150:-150);ty=FY+Math.sin(g.t*.9+p.ix)*150;}
-      else{tx=enF;ty=FY;if(!inEn){tx=MX+(foe?160:-160);ty=Y0+60+((p.ix*97)%(Y1-Y0-120));}
-        A.th=g.ps.filter(q=>q.team===foe&&!q.frozen&&side(q.x)===foe&&d2(q.x,q.y,p.x,p.y)<190).sort((a_,c)=>d2(a_.x,a_.y,p.x,p.y)-d2(c.x,c.y,p.x,p.y))[0]||null;}
-      vx=tx-p.x;vy=ty-p.y;const m=Math.hypot(vx,vy);if(m>8){vx/=m;vy/=m;}else vx=vy=0;
-      const th=(!p.flag&&A.role!==0&&!frozenMate)?A.th:null;
-      if(th&&inEn){const dd=d2(th.x,th.y,p.x,p.y),ax=(p.x-th.x)/dd,ay=(p.y-th.y)/dd,lat=(ax*vy-ay*vx)>=0?1:-1;vx=vx*.6+(-ay*lat)*1.0+ax*.5;vy=vy*.6+(ax*lat)*1.0+ay*.5;
-        if(p.dcd<=0&&dd<95){p.dash=.22;p.dcd=2.6;}}
-      if(p.flag){const th2=g.ps.find(q=>q.team===foe&&!q.frozen&&d2(q.x,q.y,p.x,p.y)<150);if(th2){const dd=d2(th2.x,th2.y,p.x,p.y);vy+=(p.y>th2.y?1:-1)*.9;void dd;if(p.dcd<=0&&dd<100){p.dash=.22;p.dcd=2.6;}}}
-      if(A.role===0&&!p.flag)p.ai.t=0;}
+    else{const o=bot(g,p,dt);vx=o[0];vy=o[1];}
     const m=Math.hypot(vx,vy);if(m>1){vx/=m;vy/=m;}
-    const sp=(p.dash>0?DASH:(p.flag?CARRY:SP)*(p.bot?(A_def(p)?.86:.9):1));
+    const DF=g.df==null?1:g.df,bf=[.84,.97,1.06][DF],sp=(p.dash>0?DASH:(p.flag?CARRY:SP)*(p.bot?bf:1));
     if(p.dash>0&&m<.1){vx=p.face;}
-    p.x=clamp(p.x+vx*sp*dt,X0+16,X1-16);p.y=clamp(p.y+vy*sp*dt,Y0+16,Y1-16);if(Math.abs(vx)>.1)p.face=vx>0?1:-1;p.mv=m>.1||p.dash>0;});
+    p.x=clamp(p.x+vx*sp*dt,X0+16,X1-16);p.y=clamp(p.y+vy*sp*dt,Y0+16,Y1-16);if(Math.abs(vx)>.1)p.face=vx>0?1:-1;p.mv=m>.1||p.dash>0;p.vx=vx*sp;p.vy=vy*sp;});
   // pegar bandeira inimiga
   g.ps.forEach(p=>{if(p.frozen||p.flag)return;const foe=1-p.team;if(carrier(g,p.team)||g.ps.some(q=>q.flag&&q.team===p.team))return;
     if(d2(p.x,p.y,FX[foe],FY)<40){p.flag=true;float(g,p.x,p.y-80,'PEGOU A BANDEIRA!',TC[p.team]);snd('flag');say('Bandeira roubada!');}});
@@ -66,6 +48,56 @@ function step(g,dt,inputs){g.t+=dt;g.fl=g.fl.filter(f=>(f.t-=dt)>0);g.fx=g.fx.fi
   g.ps.forEach(p=>{if(!p.flag)return;if(side(p.x)===p.team&&Math.abs(p.x-MX)>30){g.sc[p.team]++;p.flag=false;float(g,MX,FY-60,'PONTO '+TN[p.team]+'!',TC[p.team]);snd('score');say('Ponto do time '+TN[p.team].toLowerCase());
       if(g.sc[p.team]>=WIN)end(g);else g.rs=2.2;}});
   if(g.ph==='play'&&g.t-3>=TIME)end(g);
+}
+
+// ---------- IA dos bots ----------
+// papéis: 0 = zagueiro (fica no próprio campo e caça invasores), 1 = atacante (rouba bandeira, resgata colados)
+function bot(g,p,dt){const A=p.ai,DF=g.df==null?1:g.df,foe=1-p.team,myF=FX[p.team],enF=FX[foe],inEn=side(p.x)===foe;
+  const mates=g.ps.filter(q=>q.team===p.team),en=g.ps.filter(q=>q.team===foe);
+  const EN=en.filter(q=>!q.frozen);
+  // quem pode me pegar: inimigos livres, quando eu estou no campo deles
+  const danger=(x,y)=>{let fx=0,fy=0;if(side(x)!==foe)return[0,0];const R=[150,200,240][DF];
+    EN.forEach(q=>{const dx=x-(q.x+q.vx*.25),dy=y-(q.y+q.vy*.25),d=Math.hypot(dx,dy)||1;if(d<R){const w=(1-d/R)*(1+(1-d/R));fx+=dx/d*w;fy+=dy/d*w;}});return[fx,fy];};
+  const go=(tx,ty,avoid)=>{let vx=tx-p.x,vy=ty-p.y;const m=Math.hypot(vx,vy);if(m>8){vx/=m;vy/=m;}else{vx=vy=0;}
+    if(avoid){const [fx,fy]=danger(p.x,p.y),k=[1.1,1.7,2.4][DF];vx+=fx*k;vy+=fy*k;}return[vx,vy];};
+  const dashNow=(th,d)=>{if(p.dcd<=0&&th&&d<[85,100,120][DF]&&Math.random()<dt*[3,6,12][DF]){p.dash=.22;p.dcd=2.6;}};
+  // atacante invasor carregando a bandeira: todo mundo atrás dele
+  const raider=EN.find(q=>q.flag);
+  const intr=EN.filter(q=>side(q.x)===p.team).sort((a,c)=>d2(a.x+a.vx*.3,a.y+a.vy*.3,p.x,p.y)-d2(c.x+c.vx*.3,c.y+c.vy*.3,p.x,p.y));
+  const frozen=mates.filter(q=>q.frozen).sort((a,c)=>d2(a.x,a.y,p.x,p.y)-d2(c.x,c.y,p.x,p.y));
+  const myCarrier=mates.find(q=>q.flag);
+  // 1) carregando: corre pra casa desviando
+  if(p.flag){const t=p.team===0?MX-170:MX+170;const [vx,vy]=go(t,p.y>FY?Math.min(Y1-40,p.y):Math.max(Y0+40,p.y),true);
+    const th=EN.map(q=>d2(q.x,q.y,p.x,p.y)).sort((a,c)=>a-c)[0];if(th<130)dashNow(1,th);return[vx,vy];}
+  // 2) zagueiro / defesa
+  const guard=A.role===0||(DF>=1&&!frozen.length&&mates.filter(q=>q.ai.role===0&&!q.frozen).length===0&&!myCarrier);
+  const closest=intr[0];
+  if(closest&&(raider||A.role===0||d2(closest.x,closest.y,myF,FY)<[260,380,520][DF])){
+    // zagueiros se dividem: o mais perto persegue, o outro corta pela frente
+    const chasers=mates.filter(q=>!q.frozen&&!q.flag&&(q.ai.role===0||raider)&&side(q.x)===p.team).sort((a,c)=>d2(a.x,a.y,closest.x,closest.y)-d2(c.x,c.y,closest.x,closest.y));
+    const rank=chasers.indexOf(p);let tx,ty;
+    if(rank<=0||DF===0){const L=[.15,.3,.45][DF];tx=closest.x+closest.vx*L;ty=closest.y+closest.vy*L;}
+    else{const tgt=raider||closest,toward=Math.sign(FX[foe]-tgt.x)||1; // intercepta entre o invasor e a linha de casa
+      tx=clamp(tgt.x+(p.team===0?-1:1)*140,X0+30,X1-30);ty=tgt.y+tgt.vy*.4;if(DF===1)ty=tgt.y;void toward;}
+    // não sai do próprio campo
+    tx=p.team===0?Math.min(tx,MX-22):Math.max(tx,MX+22);
+    const o=go(tx,ty,false),d=d2(closest.x,closest.y,p.x,p.y);dashNow(closest,d);return o;}
+  // 3) resgate: companheiro colado
+  if(frozen.length&&(A.role===1||mates.every(q=>q===p||q.frozen||q.ai.role===0))){const f=frozen[0];
+    // não resgata se o colado está sob vigia pesada (a menos que difícil), pra não virar o próximo
+    const guards=EN.filter(q=>d2(q.x,q.y,f.x,f.y)<150).length;
+    if(DF>=1||guards===0||A.w>0){if(guards>=2&&DF===1&&Math.random()<dt*.5)A.w=2;
+      const o=go(f.x,f.y,true);dashNow(f,d2(f.x,f.y,p.x,p.y));return o;}}
+  // 4) atacante: bandeira (ou espera lugar certo)
+  if(A.role===1||!closest){
+    if(!inEn){ // aproximação: escolhe corredor longe do zagueiro inimigo
+      const lane=EN.length?(EN.reduce((a,q)=>a+q.y,0)/EN.length>FY?Y0+90:Y1-90):FY;A.w-=dt;if(A.w<=0){A.w=1.2;A.ty=DF===0?FY:lane+(Math.random()-.5)*80;}
+      const tx=FX[foe]+(foe?-300:300);return go(MX+(foe?200:-200),A.ty==null?FY:A.ty,false);}
+    // dentro: corre pra bandeira; arranco final se estiver perto
+    const dF=d2(p.x,p.y,enF,FY);if(dF<170)dashNow(1,0);if(dF<150&&p.dcd<=0&&DF>=1){p.dash=.22;p.dcd=2.6;}
+    return go(enF,FY,true);}
+  // 5) zagueiro sem invasor: patrulha em volta da bandeira
+  const hx=myF+(p.team===0?170:-170);return go(hx+Math.cos(g.t*.8+p.ix)*40,FY+Math.sin(g.t*.9+p.ix)*130,false);
 }
 function end(g){g.ph='end';if(typeof sWhistle==='function')sWhistle(3);say(g.sc[0]===g.sc[1]?'Empate!':'Time '+TN[g.sc[0]>g.sc[1]?0:1].toLowerCase()+' venceu!');}
 function snd(k){if(typeof sndOk!=='function'||!sndOk())return;const t=AC.currentTime;

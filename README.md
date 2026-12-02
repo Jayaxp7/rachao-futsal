@@ -58,6 +58,7 @@ Na tela inicial escolha PIÃO. Até 4, vagas viram bots. Mire com o joystick, se
 
 ### Pique-bandeira (Modo TV)
 Na tela inicial escolha PIQUE-BANDEIRA. Dois times (1º, 3º… contra 2º, 4º…), até 8, vagas viram bots. Joystick move e CORRER dá um arranco (recarrega em ~2,5s). Encoste na bandeira do outro lado e leve pro seu campo pra pontuar. No campo inimigo, se um adversário te encostar você fica COLADO no lugar até um companheiro livre vir te encostar (aí você tem 1,5s de imunidade). Quem leva a bandeira e é pego solta ela. Primeiro a 3 bandeiras, ou mais pontos em 4 minutos.
+Na sala escolha 2v2 ou 4v4 e a dificuldade (fácil/médio/difícil). Os bots desviam dos defensores, fazem arranco pra fugir ou pegar a bandeira, os zagueiros se dividem pra perseguir e cortar, e no difícil eles resgatam colados e perseguem quem rouba a bandeira com mais precisão.
 
 
 ### Créditos de arte
