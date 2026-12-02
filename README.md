@@ -56,6 +56,9 @@ Na tela inicial escolha GUDE. Até 4, um de cada vez (com 1 jogador entra 1 bot)
 ### Pião (Modo TV)
 Na tela inicial escolha PIÃO. Até 4, vagas viram bots. Mire com o joystick, segure GIRAR pra enrolar a cordinha e solte pra lançar na roda. Rodando, o joystick inclina o pião e TRANCO dá uma investida (gasta um pouco de giro). Batida tira giro de quem apanha; parou de girar ou saiu da roda, perdeu. Último rodando ganha a rodada; quem fizer 3 é o rei do pião.
 
+### Pique-bandeira (Modo TV)
+Na tela inicial escolha PIQUE-BANDEIRA. Dois times (1º, 3º… contra 2º, 4º…), até 8, vagas viram bots. Joystick move e CORRER dá um arranco (recarrega em ~2,5s). Encoste na bandeira do outro lado e leve pro seu campo pra pontuar. No campo inimigo, se um adversário te encostar você fica COLADO no lugar até um companheiro livre vir te encostar (aí você tem 1,5s de imunidade). Quem leva a bandeira e é pego solta ela. Primeiro a 3 bandeiras, ou mais pontos em 4 minutos.
+
 
 ### Créditos de arte
 Sprites pixel art do Pega Caranguejo: [Kenney](https://kenney.nl) — Tiny Town e Tiny Dungeon (CC0).
