@@ -28,7 +28,7 @@ function build(N,li){
     saws(n){ground(x,100+n*190+60);for(let i=0;i<n;i++)L.sw.push({x0:x+70+i*190,w:140,y:GY-20,r:20,p:2.1+i*.25,ph:i*.9,sx:0});x+=100+n*190+60;},
     end(){ground(x,380);L.ex={x:x+190,y:GY-90,w:64,h:90};x+=380;}
   };
-  R.flat(340);L.sp={x:110,y:GY};L.cp.push({x:100,y:GY});
+  ground(-900,900);R.flat(340);L.sp={x:110,y:GY};L.cp.push({x:100,y:GY});
   LEVELS[li].f(R,{N,k,m,sec:()=>R.cp()});
   R.end();L.W=x;L.cp.forEach((c,i)=>c.i=i);return L;
 }
