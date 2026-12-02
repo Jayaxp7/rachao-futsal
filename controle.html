@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0f2a1a">
 <title>Rachão Controle</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@500;700;800&display=swap">
+<style>@font-face{font-family:Bungee;font-display:swap;src:url(fonts/pixelify-sans.ttf) format('truetype');font-weight:700}@font-face{font-family:Inter;font-display:swap;src:url(fonts/pixelify-sans.ttf) format('truetype');font-weight:400 800}</style>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;overflow:hidden;background:#0f2a1a;color:#fff;font-family:Inter,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
@@ -84,6 +84,11 @@ button{font-family:Inter;cursor:pointer}
 #stp .rv button.off{background:#f3c4c4;border-color:#d6303a;text-decoration:line-through;color:#a03030}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:rgba(0,0,0,.8);padding:10px 16px;border-radius:12px;font-weight:700;font-size:14px;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
 #toast.show{opacity:1}
+
+:root{--n:4px;--notch:polygon(var(--n) 0,calc(100% - var(--n)) 0,calc(100% - var(--n)) var(--n),100% var(--n),100% calc(100% - var(--n)),calc(100% - var(--n)) calc(100% - var(--n)),calc(100% - var(--n)) 100%,var(--n) 100%,var(--n) calc(100% - var(--n)),0 calc(100% - var(--n)),0 var(--n),var(--n) var(--n));--oct:polygon(28% 0,72% 0,72% 8%,86% 8%,86% 20%,100% 20%,100% 80%,86% 80%,86% 92%,72% 92%,72% 100%,28% 100%,28% 92%,14% 92%,14% 80%,0 80%,0 20%,14% 20%,14% 8%,28% 8%)}
+.abtn{border-radius:0!important;clip-path:var(--oct);box-shadow:inset 0 -8px 0 rgba(0,0,0,.28),inset 0 5px 0 rgba(255,255,255,.4)!important}
+button:not(.abtn),input{border-radius:0!important;clip-path:var(--notch)}
+h1,h2{text-shadow:0 4px 0 #1d1426,3px 3px 0 #1d1426}
 </style>
 </head>
 <body>

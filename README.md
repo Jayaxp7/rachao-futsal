@@ -75,3 +75,10 @@ Estilo Unravel Two: bichinhos de lã presos num fio em corrente. As fases são g
 - Serras e fossos com espinhos: quem morre volta perto de um amigo vivo; se todos morrem, volta ao checkpoint.
 - Todos segurando PUXAR por 2s reinicia a fase no último checkpoint.
 - 5 fases. Com 1 humano, os outros viram bots seguidores.
+
+## Pixel art (PX)
+`jogos/pixel.js` é a biblioteca de pixel art própria, desenhada em código (sem imagens): bichinho de lã (4 frames, qualquer cor), jogador de futsal e bola, serra, espinhos, tiles (grama, terra, pedra, tábua, porta, areia), decorações (nuvem, árvore, arbusto, pedra, flor, cogumelo), ícones (caveira, relógio, estrela, coração, bandeira) e helpers (`PX.panel`, `PX.circle`, `PX.line`, `PX.box`, `PX.ell`, `PX.sky`, `PX.hills`). Cada pixel de arte = 3 unidades do mundo.
+- Futsal: quadra pré-renderizada em pixels, jogadores/bola em sprite.
+- Fio: refeito inteiro (céu em faixas, colinas em degraus, tiles, portal, bandeirinhas, HUD).
+- Demais jogos: linhas, círculos, sombras e bolinhas convertidos para pixel.
+- Fonte: Pixelify Sans (sem ligaduras) no site e no controle; botões e cards com cantos em degrau.

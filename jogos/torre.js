@@ -79,7 +79,7 @@ function render(g,dt,names){
     // guindaste + andar balançando
     if(!p.out){const c=p.cur,hy=hookY(p)+cam,by=c.st==='swing'?hy:hy+c.y,beamY=Math.max(18,hy-170);
       R(0,beamY,W,14,'#e0a020');for(let x=0;x<W;x+=28)R(x+4,beamY+3,14,8,'#b07810');R(W/2-14,beamY-10,28,10,'#555');
-      if(c.st==='swing'){ctx.strokeStyle='#333';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(W/2,beamY+14);ctx.lineTo(c.x,by-BH/2-12);ctx.stroke();R(c.x-6,by-BH/2-14,12,8,'#333');}
+      if(c.st==='swing'){PX.line(ctx,W/2,beamY+14,c.x,by-BH/2-12,'#333',3);R(c.x-6,by-BH/2-14,12,8,'#333');}
       floor(R,c.x,by-BH/2,c.w,p.col,(p.bl.length*7919)|0,false);}
     // nome e altura
     R(0,CH-52,W,52,'rgba(0,0,0,.6)');R(0,CH-52,W,5,p.col);ctx.textBaseline='middle';ctx.textAlign='left';ctx.font='800 20px Inter';ctx.fillStyle=p.col;ctx.fillText(p._nm,14,CH-24);

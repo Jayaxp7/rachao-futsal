@@ -213,7 +213,7 @@ function render(g,dt,names){
       ctx.save();ctx.translate(Math.round(p.x+26),Math.round(p.y-44));ctx.rotate(Math.sin(p.swT*9)*.5);ctx.fillStyle='#FFD7B0';ctx.fillRect(-4,-14,8,22);ctx.restore();
       ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='800 17px Inter';const nm=(names&&names[p.id])||p.name;ctx.fillStyle='rgba(0,0,0,.55)';const tw=ctx.measureText(nm).width+12;ctx.fillRect(p.x-tw/2,p.y-PR-50,tw,21);ctx.fillStyle='#fff';ctx.fillText(nm,p.x,p.y-PR-39);
       return;}
-    ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(p.x+4,p.y+8,PR,PR*.7,0,0,7);ctx.fill();
+    ctx.fillStyle='rgba(0,0,0,.3)';PX.ell(ctx,p.x+4,p.y+8,PR,PR*.7);
     if(p.dashT>0){ctx.fillStyle=p.col+'55';ctx.beginPath();ctx.arc(p.x-p.fx*22,p.y-p.fy*22,PR*.9,0,7);ctx.fill();}
     ctx.strokeStyle=p.col;ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(p.x,p.y+20,PR,PR*.45,0,0,7);ctx.stroke();
     {const P=SP.ppl[g.ps.indexOf(p)%SP.ppl.length],bob=(Math.hypot(p.vx,p.vy)>20&&Math.sin(tt*14)>0)?-3:0;spr(P[0],P[1],p.x,p.y-4+bob,3.5,p.fx<0);}
