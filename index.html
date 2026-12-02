@@ -121,6 +121,12 @@ button{font-family:Inter;cursor:pointer}
 .g-pq .fg:after{content:'';position:absolute;left:4px;top:0;width:24px;height:16px;background:var(--c);clip-path:polygon(0 0,100% 50%,0 100%);animation:fwave .6s ease-in-out infinite alternate}
 @keyframes fwave{to{transform:scaleX(.8) skewY(8deg)}}
 .g-pq .ice{position:absolute;width:30px;height:42px;background:rgba(140,225,255,.55);border:2px solid #d8f8ff}
+.g-fio .scene{background:linear-gradient(#3a2a5a,#8a5a7a 60%,#d89a7a)}
+.g-fio .gr{position:absolute;left:0;right:0;bottom:0;height:30px;background:#6a4a32;border-top:8px solid #5aa03a}
+.g-fio .yb{position:absolute;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 35%,rgba(255,255,255,.5) 0 12%,transparent 13%),var(--c);box-shadow:inset 0 0 0 2px rgba(0,0,0,.3);animation:fhop 1.6s ease-in-out infinite;bottom:36px}
+.g-fio .yb:after{content:'';position:absolute;left:7px;top:9px;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:10px 0 #fff,1px 1px 0 -1px #222}
+@keyframes fhop{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.g-fio .rp{position:absolute;bottom:40px;height:22px;border-bottom:3px solid var(--c);border-radius:0 0 50% 50%}
 .g-can .boat{animation:bob 1.4s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translateY(0) rotate(90deg)}50%{transform:translateY(-4px) rotate(90deg)}}
 .ghost{padding:11px;border:2px solid rgba(255,255,255,.25);border-radius:12px;background:transparent;color:#fff;font-weight:800}
@@ -260,6 +266,10 @@ table.tb{width:100%;border-collapse:collapse;font-size:13px;font-weight:700;back
         <i class="sp" style="background-position:-64px -128px;right:110px;top:60px"></i><i class="ice" style="right:96px;top:64px"></i>
         <i class="sp" style="background-position:-448px -128px;left:110px;top:62px;transform:scaleX(-1)"></i></div>
         <div class="txt"><b>PIQUE-BANDEIRA</b><span class="tag">📺 Modo TV · até 8</span></div><span class="go">JOGAR ▶</span></button>
+      <button class="gcard g-fio" data-g="11"><div class="scene"><i class="gr"></i>
+        <i class="rp" style="--c:#FF6B6B;left:62px;width:44px"></i><i class="rp" style="--c:#FFD43B;left:104px;width:44px"></i>
+        <i class="yb" style="--c:#FF6B6B;left:36px"></i><i class="yb" style="--c:#FFD43B;left:94px;animation-delay:.3s"></i><i class="yb" style="--c:#4DA3FF;left:152px;animation-delay:.6s"></i></div>
+        <div class="txt"><b>FIO</b><span class="tag">🧶 Coop · 2 a 8</span></div><span class="go">JOGAR ▶</span></button>
     </div>
     <p class="help">Nos jogos de Modo TV o notebook vira a tela e cada celular vira controle.</p>
   </div>
@@ -1210,7 +1220,9 @@ const MINI={1:{mod:()=>Crab,gm:'crab',title:'🦀 Pega Caranguejo',ico:'🦀',hi
     win:(w,n)=>'🌀 '+n+' É O REI DO PIÃO',sub:w=>(w?w.score:0)+' rodadas',line:p=>p.score+' rodadas'},
   10:{mod:()=>Pique,gm:'pique',title:'🚩 Pique-bandeira',ico:'🚩',hint:'Aguardando a TV começar… Roube a bandeira do outro lado. Pego no campo inimigo você fica COLADO até um companheiro te encostar. CORRER dá um arranco.',room:'Escolha 2v2 ou 4v4 e a dificuldade. Times na ordem que entraram (1º, 3º… amarelo; 2º, 4º… azul). Vagas viram bots. Primeiro a 3 bandeiras.',fill:n=>Math.min(8,Math.max(2*hostN,n+n%2)),max:8,
     lobby:ps=>[0,1].map(t=>{const m=ps.filter((p,i)=>i%2===t);return{t:(t?'🔵 ':'🟡 ')+m.map(p=>p.name).join(' + '),bot:m.every(p=>p.bot)};}),
-    win:(w,n)=>w&&w.score>0?'🚩 TIME '+w.tn+' VENCEU':'EMPATE',sub:w=>(w?w.score:0)+' bandeiras',line:p=>'time '+p.tn.toLowerCase()+' · '+p.score+' bandeiras'}};
+    win:(w,n)=>w&&w.score>0?'🚩 TIME '+w.tn+' VENCEU':'EMPATE',sub:w=>(w?w.score:0)+' bandeiras',line:p=>'time '+p.tn.toLowerCase()+' · '+p.score+' bandeiras'},
+  11:{mod:()=>Fio,gm:'fio',title:'🧶 Fio',ico:'🧶',hint:'Aguardando a TV começar… PULAR pula e PUXAR dá um puxão no fio do vizinho. Pisem na cabeça uns dos outros e cooperem!',room:'Cooperativo, 2 a 8 jogadores presos por um fio. As fases se adaptam ao número de jogadores. Todos precisam chegar juntos na saída.',fill:n=>Math.max(2,n),max:8,
+    win:(w,n)=>w&&w.score>=5?'🧶 VOCÊS TERMINARAM!':'🧶 FASE '+(w?w.score+1:1),sub:w=>'☠ '+(w?w.deaths:0),line:p=>p.score+' fases · ☠ '+p.deaths}};
 const MG=()=>MINI[curGame].mod();
 function crabPlayers(){return net.peers().filter(p=>!(p.presence&&p.presence.h===1)).map(p=>({id:p.peer,name:String(p.presence.n||'Jogador').slice(0,12)}));}
 function gameSelUI(){const tv=tvMode&&mode==='host',cr=tv&&curGame>0;$('gameSel').classList.add('hidden');
@@ -1306,6 +1318,7 @@ resize();requestAnimationFrame(loop);
 <script src="jogos/gude.js"></script>
 <script src="jogos/piao.js"></script>
 <script src="jogos/pique.js"></script>
+<script src="jogos/fio.js"></script>
 <script src="jogos/canoa.js"></script>
 <script>
 document.querySelectorAll('.g-stop canvas').forEach(c=>{c.width=c.height=46;Stop.letterTile(c.getContext('2d'),c.dataset.l,23,23,44);});

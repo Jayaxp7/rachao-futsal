@@ -66,3 +66,12 @@ Sprites pixel art do Pega Caranguejo: [Kenney](https://kenney.nl) — Tiny Town 
 
 ### Goleiro
 No 2x2 cada time tem um goleiro automático (camisa 1, cores invertidas). Ele fica preso na pequena área, acompanha a bola na linha do gol e sai pra cortar quando ela chega perto; com a bola, passa pra um companheiro ou chuta longe. No 4x4 o camisa 1 também não sai da pequena área.
+
+## Fio (cooperativo, 2 a 8)
+Estilo Unravel Two: bichinhos de lã presos num fio em corrente. As fases são geradas conforme o número de jogadores (2 a 8), então os muros, placas e pontes pedem mais gente quando tem mais gente.
+- Joystick anda, **PULAR** pula, **PUXAR** dá um puxão no vizinho de fio (joga ele na sua direção, dá pra lançar alguém pra cima do muro).
+- Pise na cabeça dos outros pra fazer escada humana.
+- Placas pesadas (`2/3`) só ativam com o número certo de jogadores em cima; portas e pontes dependem delas.
+- Serras e fossos com espinhos: quem morre volta perto de um amigo vivo; se todos morrem, volta ao checkpoint.
+- Todos segurando PUXAR por 2s reinicia a fase no último checkpoint.
+- 5 fases. Com 1 humano, os outros viram bots seguidores.
